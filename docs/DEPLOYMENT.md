@@ -74,6 +74,12 @@ Para produção: troque para as credenciais de produção, `MP_TEST_MODE="false"
 - `npm run lint` e `npm run build` rodam na integração contínua.
 - `npm run test:billing` testa a lógica de cobrança (assinatura do webhook, períodos, suspensão e idempotência). Use um banco de **teste**: o script cria e apaga registros.
 
+## Busca de barbearias próximas
+
+- Sem configuração, a busca usa o OpenStreetMap (grátis). Os resultados ficam em cache por 6 horas, compartilhados entre os servidores, para aliviar os servidores públicos do mapa, que às vezes ficam sobrecarregados.
+- Para uma busca mais completa e com a nota de cada barbearia, configure `GOOGLE_MAPS_API_KEY` (Google Cloud → APIs → **Places API (New)**). O Google passa a ser a fonte principal (até 20 barbearias mais próximas por busca) e o OpenStreetMap vira reserva. Há cota gratuita mensal; acima dela a cobrança é por busca. Defina um limite diário no Google Cloud.
+- Os dados do Google não são guardados em cache, por exigência dos termos de uso dele.
+
 ## Trocar o provedor de pagamento (ex.: Celcoin)
 
 Todo o sistema conversa só com a interface `PaymentProvider` (`app/_lib/payments/types.ts`). Para trocar:
