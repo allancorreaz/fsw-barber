@@ -43,7 +43,10 @@ export async function GET(request: Request) {
     );
 
   try {
-    const tokens = await getPaymentProvider().exchangeConnectCode(
+    const provider = getPaymentProvider();
+    if (!provider.exchangeConnectCode)
+      throw new Error(`${provider.displayName} não usa conexão por OAuth.`);
+    const tokens = await provider.exchangeConnectCode(
       code,
       `${appUrl()}/api/payments/callback`,
     );

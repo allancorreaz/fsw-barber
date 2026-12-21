@@ -61,6 +61,6 @@ export async function refreshSubscriber(barbershopId: string, form: FormData) {
     });
     if (!sub) throw new Error("Assinatura não encontrada.");
     await syncConsumerSubscription(sub.id);
-    return "Status atualizado com o Mercado Pago.";
+    return "Status atualizado com o provedor de pagamento.";
   });
 }

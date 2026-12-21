@@ -1,3 +1,4 @@
+import { getPaymentProvider, hasOnlinePayments } from "@/app/_lib/payments";
 import Link from "next/link";
 import { CheckCircle2, Circle } from "lucide-react";
 import { DashboardShell } from "@/app/_components/dashboard-shell";
@@ -61,9 +62,12 @@ export default async function BarbershopDashboardPage({ params }: Props) {
           },
         },
       }),
-      db.mercadoPagoAccount.findUnique({
-        where: { barbershopId },
-        select: { id: true },
+      db.barbershop.findUnique({
+        where: { id: barbershopId },
+        select: {
+          paymentAccount: { select: { id: true } },
+          mercadoPagoAccount: { select: { id: true } },
+        },
       }),
     ]);
 
@@ -91,8 +95,8 @@ export default async function BarbershopDashboardPage({ params }: Props) {
       href: `${base}/plans`,
     },
     {
-      done: Boolean(mpAccount),
-      label: "Conectar o Mercado Pago para receber dos clientes",
+      done: Boolean(mpAccount && hasOnlinePayments(mpAccount)),
+      label: `Conectar o ${getPaymentProvider().displayName} para receber dos clientes`,
       href: `${base}/settings`,
     },
   ];

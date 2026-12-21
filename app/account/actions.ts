@@ -58,6 +58,7 @@ export async function payMyBooking(form: FormData) {
     redirectTo: await startServiceCheckout(
       user.id,
       text(form, "bookingId", 60),
+      text(form, "document", 20),
     ),
   }));
 }

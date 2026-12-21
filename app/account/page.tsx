@@ -1,3 +1,5 @@
+import { CpfInput } from "@/app/_components/cpf-input";
+import { getPaymentProvider, hasOnlinePayments } from "@/app/_lib/payments";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Notice } from "@/app/_components/dashboard-shell";
@@ -84,6 +86,7 @@ export default async function AccountPage({ searchParams }: Props) {
             id: true,
             name: true,
             mercadoPagoAccount: { select: { id: true } },
+            paymentAccount: { select: { id: true } },
           },
         },
         professional: { select: { name: true } },
@@ -206,13 +209,19 @@ export default async function AccountPage({ searchParams }: Props) {
                     </p>
                   </div>
                   <div className="flex gap-2">
-                    {due && booking.barbershop.mercadoPagoAccount && (
-                      <form action={payMyBooking}>
+                    {due && hasOnlinePayments(booking.barbershop) && (
+                      <form
+                        action={payMyBooking}
+                        className="flex items-end gap-2"
+                      >
                         <input
                           type="hidden"
                           name="bookingId"
                           value={booking.id}
                         />
+                        {getPaymentProvider().requiresPayerDocument && (
+                          <CpfInput className="w-40" />
+                        )}
                         <button className="accent-button rounded-lg px-3 py-2 text-xs font-bold">
                           Pagar agora
                         </button>

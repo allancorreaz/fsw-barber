@@ -1,7 +1,7 @@
 "use server";
 
 import { OWNER_ONLY, assertBarbershopRole } from "@/app/_lib/access";
-import { runAction } from "@/app/_lib/actions";
+import { runAction, text } from "@/app/_lib/actions";
 import {
   startSaasPixCheckout,
   startSaasRecurringCheckout,
@@ -10,23 +10,36 @@ import {
 
 const path = (id: string) => `/dashboard/${id}/billing`;
 
-export async function subscribeSaasWithCard(barbershopId: string) {
+export async function subscribeSaasWithCard(
+  barbershopId: string,
+  form: FormData,
+) {
   await runAction(path(barbershopId), async () => {
     const { user } = await assertBarbershopRole(barbershopId, OWNER_ONLY, {
       allowSuspended: true,
     });
     return {
-      redirectTo: await startSaasRecurringCheckout(barbershopId, user.email),
+      redirectTo: await startSaasRecurringCheckout(
+        barbershopId,
+        { email: user.email, name: user.name },
+        text(form, "document", 20),
+      ),
     };
   });
 }
 
-export async function paySaasWithPix(barbershopId: string) {
+export async function paySaasWithPix(barbershopId: string, form: FormData) {
   await runAction(path(barbershopId), async () => {
     const { user } = await assertBarbershopRole(barbershopId, OWNER_ONLY, {
       allowSuspended: true,
     });
-    return { redirectTo: await startSaasPixCheckout(barbershopId, user.email) };
+    return {
+      redirectTo: await startSaasPixCheckout(
+        barbershopId,
+        { email: user.email, name: user.name },
+        text(form, "document", 20),
+      ),
+    };
   });
 }
 

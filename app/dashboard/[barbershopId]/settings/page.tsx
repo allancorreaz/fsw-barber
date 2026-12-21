@@ -9,7 +9,13 @@ import { OWNER_ONLY, requireDashboard } from "@/app/_lib/access";
 import { isMercadoPagoConfigured } from "@/app/_lib/config";
 import { formatDate } from "@/app/_lib/format";
 import { db } from "@/app/_lib/prisma";
-import { disconnectMercadoPago, updateBarbershopSettings } from "./actions";
+import { getPaymentProvider } from "@/app/_lib/payments";
+import {
+  connectAsaas,
+  disconnectMercadoPago,
+  disconnectPaymentAccount,
+  updateBarbershopSettings,
+} from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +31,11 @@ export default async function SettingsPage({ params, searchParams }: Props) {
     allowSuspended: true,
   });
   const shop = ctx.barbershop;
+  const provider = getPaymentProvider();
+  const asaas = await db.paymentAccount.findUnique({
+    where: { barbershopId },
+    select: { accountName: true, liveMode: true, createdAt: true },
+  });
   const mp = await db.mercadoPagoAccount.findUnique({
     where: { barbershopId },
     select: { mpUserId: true, liveMode: true, createdAt: true },
@@ -41,50 +52,107 @@ export default async function SettingsPage({ params, searchParams }: Props) {
     >
       <Flash ok={query.ok} error={query.error} />
 
-      <section className="surface rounded-2xl p-6">
-        <h2 className="text-lg font-bold">Recebimento pelo Mercado Pago</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-400">
-          Os planos e os serviços pagos online caem direto na conta Mercado Pago
-          da barbearia. O cliente digita o cartão na página do Mercado Pago: a
-          plataforma nunca vê nem guarda os dados do cartão.
-        </p>
-        <div className="mt-5">
-          {mp ? (
-            <div className="flex flex-wrap items-center justify-between gap-4">
+      {provider.id === "asaas" ? (
+        <section className="surface rounded-2xl p-6">
+          <h2 className="text-lg font-bold">Recebimento pelo Asaas</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-400">
+            Os planos e os serviços pagos online caem direto na conta Asaas da
+            barbearia (a conta é grátis, sem mensalidade). O cliente digita o
+            cartão na fatura do Asaas: a plataforma nunca vê nem guarda os dados
+            do cartão.
+          </p>
+          {asaas ? (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
               <Notice tone="success">
-                Conectado (conta {mp.mpUserId}
-                {mp.liveMode ? "" : " · modo de teste"}) desde{" "}
-                {formatDate(mp.createdAt)}.
+                Conectado à conta {asaas.accountName ?? "Asaas"}
+                {asaas.liveMode ? "" : " · modo de teste (sandbox)"} desde{" "}
+                {formatDate(asaas.createdAt)}.
               </Notice>
-              <div className="flex gap-2">
+              <form action={disconnectPaymentAccount.bind(null, barbershopId)}>
+                <button className="rounded-xl border border-red-400/20 px-4 py-2.5 text-sm font-semibold text-red-200 hover:bg-red-400/10">
+                  Desconectar
+                </button>
+              </form>
+            </div>
+          ) : null}
+          <details className="mt-5" open={!asaas}>
+            <summary className="cursor-pointer text-sm font-semibold text-neutral-200">
+              {asaas ? "Trocar a chave de API" : "Como conectar (3 minutos)"}
+            </summary>
+            <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-6 text-neutral-400">
+              <li>
+                Crie ou acesse a conta da barbearia em{" "}
                 <a
-                  href={`/api/payments/connect?barbershopId=${barbershopId}`}
-                  className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-neutral-200"
+                  href="https://www.asaas.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline"
                 >
-                  Reconectar
-                </a>
+                  asaas.com
+                </a>{" "}
+                (precisa estar aprovada para receber).
+              </li>
+              <li>
+                No Asaas, abra Integrações → Chaves de API e gere uma chave.
+              </li>
+              <li>Cole a chave abaixo. Ela fica guardada cifrada.</li>
+            </ol>
+            <form
+              action={connectAsaas.bind(null, barbershopId)}
+              className="mt-4 flex flex-wrap gap-3"
+            >
+              <input
+                name="apiKey"
+                type="password"
+                required
+                autoComplete="off"
+                placeholder="$aact_..."
+                className={`${inputClass} min-w-0 flex-1`}
+              />
+              <button className="accent-button rounded-xl px-5 py-3 text-sm font-bold">
+                Conectar Asaas
+              </button>
+            </form>
+          </details>
+        </section>
+      ) : (
+        <section className="surface rounded-2xl p-6">
+          <h2 className="text-lg font-bold">Recebimento pelo Mercado Pago</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-400">
+            Os planos e os serviços pagos online caem direto na conta Mercado
+            Pago da barbearia. O cliente digita o cartão na página do Mercado
+            Pago: a plataforma nunca vê nem guarda os dados do cartão.
+          </p>
+          <div className="mt-5">
+            {mp ? (
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <Notice tone="success">
+                  Conectado (conta {mp.mpUserId}
+                  {mp.liveMode ? "" : " · modo de teste"}) desde{" "}
+                  {formatDate(mp.createdAt)}.
+                </Notice>
                 <form action={disconnectMercadoPago.bind(null, barbershopId)}>
                   <button className="rounded-xl border border-red-400/20 px-4 py-2.5 text-sm font-semibold text-red-200 hover:bg-red-400/10">
                     Desconectar
                   </button>
                 </form>
               </div>
-            </div>
-          ) : isMercadoPagoConfigured() ? (
-            <a
-              href={`/api/payments/connect?barbershopId=${barbershopId}`}
-              className="accent-button inline-block rounded-xl px-5 py-3 text-sm font-bold"
-            >
-              Conectar minha conta Mercado Pago
-            </a>
-          ) : (
-            <Notice tone="warning">
-              A integração com o Mercado Pago ainda não foi configurada pelo
-              administrador da plataforma.
-            </Notice>
-          )}
-        </div>
-      </section>
+            ) : isMercadoPagoConfigured() ? (
+              <a
+                href={`/api/payments/connect?barbershopId=${barbershopId}`}
+                className="accent-button inline-block rounded-xl px-5 py-3 text-sm font-bold"
+              >
+                Conectar minha conta Mercado Pago
+              </a>
+            ) : (
+              <Notice tone="warning">
+                A integração com o Mercado Pago ainda não foi configurada pelo
+                administrador da plataforma.
+              </Notice>
+            )}
+          </div>
+        </section>
+      )}
 
       <form
         action={updateBarbershopSettings.bind(null, barbershopId)}

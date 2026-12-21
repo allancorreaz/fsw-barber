@@ -26,14 +26,17 @@ export async function GET(request: Request) {
       ),
     );
   }
+  const provider = getPaymentProvider();
+  if (!provider.getConnectUrl) {
+    return NextResponse.redirect(
+      new URL(`/dashboard/${barbershopId}/settings`, appUrl()),
+    );
+  }
   const state = signPayload(
     { b: barbershopId, u: user.id, n: randomBytes(8).toString("hex") },
     15 * 60,
   );
   return NextResponse.redirect(
-    getPaymentProvider().getConnectUrl(
-      state,
-      `${appUrl()}/api/payments/callback`,
-    ),
+    provider.getConnectUrl(state, `${appUrl()}/api/payments/callback`),
   );
 }
