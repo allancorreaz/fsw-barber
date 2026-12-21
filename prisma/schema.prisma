@@ -135,6 +135,24 @@ model Barbershop {
   bookings Booking[]
   reviews Review[]
   mercadoPagoAccount MercadoPagoAccount?
+  paymentAccount     PaymentAccount?
+}
+
+// Conta de um gateway conectada por chave de API (ex.: Asaas). A chave fica cifrada;
+// do token do webhook guardamos só o hash, para identificar de qual barbearia é o aviso.
+model PaymentAccount {
+  id               String     @id @default(uuid())
+  barbershopId     String     @unique
+  provider         String
+  apiKeyEnc        String     @db.Text
+  accountName      String?
+  walletId         String?
+  webhookId        String?
+  webhookTokenHash String     @unique
+  liveMode         Boolean    @default(false)
+  barbershop       Barbershop @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 }
 
 // Conta Mercado Pago da barbearia, conectada por OAuth. Os tokens ficam cifrados (AES-256-GCM).

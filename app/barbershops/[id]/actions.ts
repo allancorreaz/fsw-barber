@@ -10,6 +10,10 @@ export async function subscribeToPlan(barbershopId: string, form: FormData) {
   const user = await getCurrentUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(path)}`);
   await runAction(`${path}#planos`, async () => ({
-    redirectTo: await startConsumerCheckout(user, text(form, "planId", 60)),
+    redirectTo: await startConsumerCheckout(
+      user,
+      text(form, "planId", 60),
+      text(form, "document", 20),
+    ),
   }));
 }

@@ -7,6 +7,7 @@ import {
   parseExternalReference,
   syncRecurring,
 } from "@/app/_lib/billing";
+import { requirePayerDocument } from "@/app/_lib/document";
 import { db } from "@/app/_lib/prisma";
 import { getPaymentProvider } from "@/app/_lib/payments";
 import {
@@ -19,9 +20,14 @@ const webhookUrl = () => `${appUrl()}/api/webhooks/payments`;
 /* ---------------------------- Plano do cliente ---------------------------- */
 
 export async function startConsumerCheckout(
-  user: { id: string; email: string },
+  user: { id: string; email: string; name: string },
   planId: string,
+  document?: string,
 ) {
+  const payerDocument = requirePayerDocument(
+    document,
+    getPaymentProvider().requiresPayerDocument,
+  );
   const plan = await db.consumerPlan.findFirst({
     where: { id: planId, active: true },
     select: {
@@ -68,7 +74,7 @@ export async function startConsumerCheckout(
     {
       reason: `${plan.barbershop.name} · ${plan.name}`,
       externalReference: `plan:${sub.id}`,
-      payerEmail: user.email,
+      payer: { name: user.name, email: user.email, document: payerDocument },
       amount: Number(plan.price),
       backUrl: `${appUrl()}/barbershops/${plan.barbershopId}?assinatura=${sub.id}`,
     },
@@ -106,7 +112,7 @@ export async function cancelConsumerSubscription(subscriptionId: string) {
     const merchant = await barbershopMerchant(sub.barbershopId);
     if (!merchant)
       throw new Error(
-        "Não foi possível falar com o Mercado Pago da barbearia. Tente novamente.",
+        "Não foi possível falar com o sistema de pagamento da barbearia. Tente novamente.",
       );
     await getPaymentProvider().cancelRecurring(
       merchant,
@@ -124,13 +130,21 @@ export async function cancelConsumerSubscription(subscriptionId: string) {
 
 /* ---------------------------- Serviço avulso ---------------------------- */
 
-export async function startServiceCheckout(userId: string, bookingId: string) {
+export async function startServiceCheckout(
+  userId: string,
+  bookingId: string,
+  document?: string,
+) {
+  const payerDocument = requirePayerDocument(
+    document,
+    getPaymentProvider().requiresPayerDocument,
+  );
   const booking = await db.booking.findFirst({
     where: { id: bookingId, userId },
     include: {
       service: { select: { name: true } },
       barbershop: { select: { name: true } },
-      user: { select: { email: true } },
+      user: { select: { email: true, name: true } },
       payments: true,
     },
   });
@@ -166,7 +180,11 @@ export async function startServiceCheckout(userId: string, bookingId: string) {
   const checkout = await getPaymentProvider().createOneTimeCheckout(merchant, {
     title: `${booking.barbershop.name} · ${booking.service.name}`,
     externalReference: `pay:${payment.id}`,
-    payerEmail: booking.user.email,
+    payer: {
+      name: booking.user.name,
+      email: booking.user.email,
+      document: payerDocument,
+    },
     amount: Number(booking.priceAtBooking),
     backUrl: `${appUrl()}/account?pagamento=${payment.id}`,
     notificationUrl: webhookUrl(),
@@ -203,8 +221,13 @@ export async function confirmReturnedPayment(
 
 export async function startSaasRecurringCheckout(
   barbershopId: string,
-  ownerEmail: string,
+  owner: { email: string; name: string },
+  document?: string,
 ) {
+  const payerDocument = requirePayerDocument(
+    document,
+    getPaymentProvider().requiresPayerDocument,
+  );
   const sub = await ensureSaasSubscription(barbershopId);
   const barbershop = await db.barbershop.findUnique({
     where: { id: barbershopId },
@@ -221,7 +244,7 @@ export async function startSaasRecurringCheckout(
     {
       reason: `${SAAS.planName} · ${barbershop?.name ?? "Barbearia"}`,
       externalReference: `saas:${sub.id}`,
-      payerEmail: ownerEmail,
+      payer: { ...owner, document: payerDocument },
       amount: Number(sub.amount),
       backUrl: `${appUrl()}/dashboard/${barbershopId}/billing?retorno=1`,
       startDate: trialEnd,
@@ -239,8 +262,13 @@ export async function startSaasRecurringCheckout(
 
 export async function startSaasPixCheckout(
   barbershopId: string,
-  ownerEmail: string,
+  owner: { email: string; name: string },
+  document?: string,
 ) {
+  const payerDocument = requirePayerDocument(
+    document,
+    getPaymentProvider().requiresPayerDocument,
+  );
   const sub = await ensureSaasSubscription(barbershopId);
   const payment = await db.billingPayment.create({
     data: {
@@ -258,7 +286,7 @@ export async function startSaasPixCheckout(
     {
       title: `${SAAS.planName} · 1 mês`,
       externalReference: `pay:${payment.id}`,
-      payerEmail: ownerEmail,
+      payer: { ...owner, document: payerDocument },
       amount: Number(sub.amount),
       backUrl: `${appUrl()}/dashboard/${barbershopId}/billing?pagamento=${payment.id}`,
       notificationUrl: webhookUrl(),

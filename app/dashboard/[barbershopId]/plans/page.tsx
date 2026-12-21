@@ -159,7 +159,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
       access={ctx.access}
       active="plans"
       title="Planos de assinatura"
-      description="Só quem assina um plano consegue agendar pela plataforma. A cobrança é mensal no cartão de crédito do cliente, direto na conta Mercado Pago da barbearia."
+      description="Só quem assina um plano consegue agendar pela plataforma. A cobrança é mensal no cartão de crédito do cliente, direto na conta de recebimento da barbearia."
     >
       <Flash ok={query.ok} error={query.error} />
 

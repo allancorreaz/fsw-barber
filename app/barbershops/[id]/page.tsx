@@ -1,3 +1,5 @@
+import { CpfInput } from "@/app/_components/cpf-input";
+import { getPaymentProvider, hasOnlinePayments } from "@/app/_lib/payments";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -53,6 +55,7 @@ export default async function BarbershopDetailsPage({
       },
       saasSubscription: { select: { status: true, currentPeriodEnd: true } },
       mercadoPagoAccount: { select: { id: true } },
+      paymentAccount: { select: { id: true } },
       reviews: {
         orderBy: { createdAt: "desc" },
         take: 6,
@@ -87,7 +90,7 @@ export default async function BarbershopDetailsPage({
     );
   }
 
-  // Volta do checkout do Mercado Pago: confere o status na hora.
+  // Volta do checkout do provedor de pagamento: confere o status na hora.
   let returnNotice: { tone: "success" | "warning"; text: string } | null = null;
   if (user && query.assinatura) {
     const sub = await db.consumerSubscription.findFirst({
@@ -116,7 +119,8 @@ export default async function BarbershopDetailsPage({
     _avg: { rating: true },
   });
   const avgRating = ratingAgg._avg.rating;
-  const canPayOnline = Boolean(barbershop.mercadoPagoAccount);
+  const canPayOnline = hasOnlinePayments(barbershop);
+  const needsDocument = getPaymentProvider().requiresPayerDocument;
 
   let remainingLabel = "";
   if (subscription) {
@@ -212,7 +216,8 @@ export default async function BarbershopDetailsPage({
               </h2>
               <p className="mt-2 text-sm text-neutral-400">
                 O agendamento online é exclusivo para assinantes. A mensalidade
-                é cobrada no cartão de crédito, pelo Mercado Pago.
+                é cobrada no cartão de crédito, pelo{" "}
+                {getPaymentProvider().displayName}.
               </p>
               {barbershop.consumerPlans.length === 0 ? (
                 <div className="surface mt-5 rounded-2xl p-6 text-sm text-neutral-400">
@@ -277,6 +282,7 @@ export default async function BarbershopDetailsPage({
                                 name="planId"
                                 value={plan.id}
                               />
+                              {needsDocument && <CpfInput className="mb-3" />}
                               <button className="accent-button w-full rounded-xl px-4 py-3 text-sm font-bold">
                                 Assinar
                               </button>
@@ -431,6 +437,7 @@ export default async function BarbershopDetailsPage({
                   </div>
                   <BookingForm
                     canPayOnline={canPayOnline}
+                    needsDocument={needsDocument}
                     services={barbershop.services.map((service) => ({
                       id: service.id,
                       name: includedIds.has(service.id)

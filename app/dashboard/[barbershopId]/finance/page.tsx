@@ -51,6 +51,8 @@ const METHOD_LABEL: Record<string, string> = {
   dinheiro: "Dinheiro",
   presencial: "Balcão",
   account_money: "Saldo Mercado Pago",
+  boleto: "Boleto",
+  undefined: "Fatura",
 };
 
 export default async function FinancePage({ params, searchParams }: Props) {

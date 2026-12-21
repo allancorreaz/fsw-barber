@@ -199,6 +199,8 @@ export function verifyMercadoPagoSignature(params: {
 export const mercadoPagoProvider: PaymentProvider = {
   id: "mercadopago",
   displayName: "Mercado Pago",
+  connectMode: "oauth",
+  requiresPayerDocument: false,
 
   getConnectUrl(state, redirectUri) {
     const url = new URL("https://auth.mercadopago.com/authorization");
@@ -235,7 +237,7 @@ export const mercadoPagoProvider: PaymentProvider = {
       body: {
         reason: input.reason.slice(0, 250),
         external_reference: input.externalReference,
-        payer_email: input.payerEmail,
+        payer_email: input.payer.email,
         back_url: input.backUrl,
         status: "pending",
         auto_recurring: {
@@ -323,7 +325,7 @@ export const mercadoPagoProvider: PaymentProvider = {
             currency_id: "BRL",
           },
         ],
-        ...(input.payerEmail ? { payer: { email: input.payerEmail } } : {}),
+        payer: { email: input.payer.email },
         external_reference: input.externalReference,
         notification_url: input.notificationUrl,
         back_urls: {

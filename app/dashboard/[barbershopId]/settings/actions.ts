@@ -2,6 +2,14 @@
 
 import { OWNER_ONLY, assertBarbershopRole } from "@/app/_lib/access";
 import { runAction, text } from "@/app/_lib/actions";
+import { appUrl } from "@/app/_lib/config";
+import { decrypt, encrypt } from "@/app/_lib/crypto";
+import { getPaymentProvider } from "@/app/_lib/payments";
+import {
+  deleteAsaasWebhook,
+  registerAsaasWebhook,
+  verifyAsaasApiKey,
+} from "@/app/_lib/payments/asaas";
 import { db } from "@/app/_lib/prisma";
 
 function coordinate(value: string, min: number, max: number) {
@@ -93,5 +101,72 @@ export async function disconnectMercadoPago(barbershopId: string) {
     });
     await db.mercadoPagoAccount.deleteMany({ where: { barbershopId } });
     return "Mercado Pago desconectado. Novas assinaturas e pagamentos online ficam indisponíveis até conectar de novo.";
+  });
+}
+
+/**
+ * Asaas: a barbearia cola a chave de API da PRÓPRIA conta.
+ * Conferimos a chave, criamos o webhook na conta dela e guardamos a chave cifrada.
+ */
+export async function connectAsaas(barbershopId: string, form: FormData) {
+  await runAction(`/dashboard/${barbershopId}/settings`, async () => {
+    const ctx = await assertBarbershopRole(barbershopId, OWNER_ONLY, {
+      allowSuspended: true,
+    });
+    const apiKey = text(form, "apiKey", 400).replace(/\s+/g, "");
+    if (!apiKey.startsWith("$aact_"))
+      throw new Error(
+        "Chave inválida. No Asaas, a chave de API começa com $aact_.",
+      );
+    let account;
+    try {
+      account = await verifyAsaasApiKey(apiKey);
+    } catch {
+      throw new Error(
+        "O Asaas recusou essa chave. Confira se copiou a chave inteira.",
+      );
+    }
+    const previous = await db.paymentAccount.findUnique({
+      where: { barbershopId },
+    });
+    if (previous?.webhookId)
+      await deleteAsaasWebhook(decrypt(previous.apiKeyEnc), previous.webhookId);
+    const webhook = await registerAsaasWebhook(
+      apiKey,
+      `${appUrl()}/api/webhooks/payments`,
+      ctx.user.email,
+    );
+    const data = {
+      provider: "asaas",
+      apiKeyEnc: encrypt(apiKey),
+      accountName: account.name,
+      walletId: account.walletId,
+      webhookId: webhook.webhookId,
+      webhookTokenHash: webhook.tokenHash,
+      liveMode: account.liveMode,
+    };
+    await db.paymentAccount.upsert({
+      where: { barbershopId },
+      create: { barbershopId, ...data },
+      update: data,
+    });
+    return account.liveMode
+      ? `Asaas conectado (${account.name}). Os clientes já podem assinar os planos.`
+      : `Asaas de TESTE conectado (${account.name}). Nenhuma cobrança real será feita.`;
+  });
+}
+
+export async function disconnectPaymentAccount(barbershopId: string) {
+  await runAction(`/dashboard/${barbershopId}/settings`, async () => {
+    await assertBarbershopRole(barbershopId, OWNER_ONLY, {
+      allowSuspended: true,
+    });
+    const account = await db.paymentAccount.findUnique({
+      where: { barbershopId },
+    });
+    if (account?.webhookId)
+      await deleteAsaasWebhook(decrypt(account.apiKeyEnc), account.webhookId);
+    await db.paymentAccount.deleteMany({ where: { barbershopId } });
+    return `${getPaymentProvider().displayName} desconectado. Novas assinaturas e pagamentos online ficam indisponíveis até conectar de novo.`;
   });
 }

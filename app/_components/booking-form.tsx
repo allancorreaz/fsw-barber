@@ -9,12 +9,18 @@ type ProfessionalAvailability = {
   name: string;
   availableSlots: string[];
 };
-type BookingFormProps = { services: BookingService[]; canPayOnline?: boolean };
+type BookingFormProps = {
+  services: BookingService[];
+  canPayOnline?: boolean;
+  needsDocument?: boolean;
+};
 
 export function BookingForm({
   services,
   canPayOnline = false,
+  needsDocument = false,
 }: BookingFormProps) {
+  const [payerDocument, setPayerDocument] = useState("");
   const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
   const [date, setDate] = useState("");
   const [professionalId, setProfessionalId] = useState("");
@@ -134,7 +140,11 @@ export function BookingForm({
     try {
       const response = await fetch(
         `/api/bookings/${pendingPayment.bookingId}/checkout`,
-        { method: "POST" },
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ document: payerDocument }),
+        },
       );
       const result = (await response.json()) as {
         url?: string;
@@ -300,6 +310,19 @@ export function BookingForm({
           {canPayOnline ? (
             <>
               <p>Quer pagar agora? Você também pode pagar na barbearia.</p>
+              {needsDocument && (
+                <label className="mt-3 block text-xs text-neutral-400">
+                  CPF do pagador
+                  <input
+                    value={payerDocument}
+                    onChange={(event) => setPayerDocument(event.target.value)}
+                    inputMode="numeric"
+                    placeholder="000.000.000-00"
+                    maxLength={18}
+                    className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white outline-none"
+                  />
+                </label>
+              )}
               <button
                 type="button"
                 onClick={payNow}

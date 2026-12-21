@@ -1,3 +1,4 @@
+import { getPaymentProvider, hasOnlinePayments } from "@/app/_lib/payments";
 import Link from "next/link";
 import { Flash } from "@/app/_components/flash";
 import { requirePlatformAdmin } from "@/app/_lib/access";
@@ -36,6 +37,7 @@ export default async function AdminPage({
         include: { user: { select: { name: true, email: true } } },
       },
       mercadoPagoAccount: { select: { id: true } },
+      paymentAccount: { select: { id: true } },
       _count: {
         select: {
           consumerSubscriptions: {
@@ -105,8 +107,9 @@ export default async function AdminPage({
                   </p>
                   <p className="mt-2 text-xs text-neutral-400">
                     {shop._count.consumerSubscriptions} assinantes ·{" "}
-                    {shop._count.bookings} agendamentos · Mercado Pago{" "}
-                    {shop.mercadoPagoAccount ? "conectado" : "não conectado"} ·{" "}
+                    {shop._count.bookings} agendamentos ·{" "}
+                    {getPaymentProvider().displayName}{" "}
+                    {hasOnlinePayments(shop) ? "conectado" : "não conectado"} ·{" "}
                     {shop.latitude ? "no mapa" : "sem localização"}
                   </p>
                 </div>

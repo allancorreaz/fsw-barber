@@ -1,3 +1,5 @@
+import { CpfInput } from "@/app/_components/cpf-input";
+import { getPaymentProvider } from "@/app/_lib/payments";
 import { DashboardShell, Notice } from "@/app/_components/dashboard-shell";
 import { Flash } from "@/app/_components/flash";
 import { ALL_STAFF, requireDashboard } from "@/app/_lib/access";
@@ -64,6 +66,7 @@ export default async function BillingPage({ params, searchParams }: Props) {
     take: 24,
   });
   const configured = isPlatformBillingConfigured();
+  const needsDocument = getPaymentProvider().requiresPayerDocument;
   const cardRegistered =
     Boolean(sub.gatewaySubscriptionId) && sub.status !== "CANCELLED";
   const info = STATE_TEXT[access.state];
@@ -99,10 +102,21 @@ export default async function BillingPage({ params, searchParams }: Props) {
           </p>
         ) : !configured ? (
           <div className="mt-5">
-            <Notice tone="warning">
-              A cobrança da plataforma ainda não foi configurada pelo
-              administrador.
-            </Notice>
+            {process.env.PLATFORM_PIX_KEY ? (
+              <Notice tone="info">
+                Pague a mensalidade de {brl(sub.amount)} por Pix para a chave{" "}
+                <strong className="select-all">
+                  {process.env.PLATFORM_PIX_KEY}
+                </strong>{" "}
+                e envie o comprovante ao suporte da plataforma. A conta é
+                liberada assim que o pagamento for confirmado.
+              </Notice>
+            ) : (
+              <Notice tone="warning">
+                A cobrança da plataforma ainda não foi configurada pelo
+                administrador.
+              </Notice>
+            )}
           </div>
         ) : (
           <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -129,6 +143,7 @@ export default async function BillingPage({ params, searchParams }: Props) {
                   action={subscribeSaasWithCard.bind(null, barbershopId)}
                   className="mt-4"
                 >
+                  {needsDocument && <CpfInput className="mb-3" />}
                   <button className="accent-button rounded-xl px-5 py-3 text-sm font-bold">
                     Assinar com cartão
                   </button>
@@ -145,6 +160,7 @@ export default async function BillingPage({ params, searchParams }: Props) {
                 action={paySaasWithPix.bind(null, barbershopId)}
                 className="mt-4"
               >
+                {needsDocument && <CpfInput className="mb-3" />}
                 <button className="rounded-xl border border-[#c8f169]/30 px-5 py-3 text-sm font-bold text-[#d8f69c] hover:bg-[#c8f169]/10">
                   Pagar {brl(sub.amount)} com Pix
                 </button>

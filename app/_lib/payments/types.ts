@@ -2,8 +2,8 @@
  * Contrato que qualquer provedor de pagamento precisa cumprir.
  *
  * O resto do sistema (billing, webhooks, telas) só conversa com esta interface.
- * Para trocar o Mercado Pago pela Celcoin, basta criar `celcoin.ts` implementando
- * `PaymentProvider` e trocar o retorno de `getPaymentProvider()` em `index.ts`.
+ * Implementações: `mercadopago.ts` (barbearia conecta por OAuth) e `asaas.ts`
+ * (barbearia cola a chave de API). PAYMENT_PROVIDER escolhe qual está ativo.
  */
 
 /** Credencial opaca de quem recebe o dinheiro: a plataforma ou uma barbearia conectada. */
@@ -13,10 +13,13 @@ export type RecurringStatus = "pending" | "active" | "paused" | "cancelled";
 export type OneTimeStatus =
   "approved" | "pending" | "rejected" | "refunded" | "cancelled";
 
+/** Quem paga. Alguns provedores (Asaas) exigem CPF/CNPJ para emitir a cobrança. */
+export type Payer = { name: string; email: string; document?: string };
+
 export type RecurringCheckoutInput = {
+  payer: Payer;
   reason: string;
   externalReference: string;
-  payerEmail: string;
   amount: number;
   backUrl: string;
   /** Data da primeira cobrança (ex.: fim do período de teste). Padrão: imediata. */
@@ -24,9 +27,9 @@ export type RecurringCheckoutInput = {
 };
 
 export type OneTimeCheckoutInput = {
+  payer: Payer;
   title: string;
   externalReference: string;
-  payerEmail?: string;
   amount: number;
   backUrl: string;
   notificationUrl: string;
@@ -73,11 +76,15 @@ export type OAuthTokens = {
 export interface PaymentProvider {
   readonly id: string;
   readonly displayName: string;
+  /** "oauth": a barbearia autoriza pelo site do provedor; "api_key": cola a chave de API. */
+  readonly connectMode: "oauth" | "api_key";
+  /** O provedor exige CPF/CNPJ de quem paga. */
+  readonly requiresPayerDocument: boolean;
 
   /** URL para a barbearia autorizar a plataforma a cobrar em nome dela. */
-  getConnectUrl(state: string, redirectUri: string): string;
-  exchangeConnectCode(code: string, redirectUri: string): Promise<OAuthTokens>;
-  refreshConnection(refreshToken: string): Promise<OAuthTokens>;
+  getConnectUrl?(state: string, redirectUri: string): string;
+  exchangeConnectCode?(code: string, redirectUri: string): Promise<OAuthTokens>;
+  refreshConnection?(refreshToken: string): Promise<OAuthTokens>;
 
   /** Assinatura recorrente no cartão. O cliente digita o cartão na página do provedor. */
   createRecurringCheckout(

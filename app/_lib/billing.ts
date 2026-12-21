@@ -388,7 +388,7 @@ export async function applyRecurringPayment(
         status,
         amount: payment.amount,
         method: payment.method,
-        gateway: "mercadopago",
+        gateway: process.env.PAYMENT_PROVIDER ?? "asaas",
         gatewayPaymentId: payment.id,
         saasSubscriptionId: sub.id,
         barbershopId: sub.barbershopId,
@@ -409,7 +409,7 @@ export async function applyRecurringPayment(
               sub.status === "PENDING" ? null : sub.currentPeriodEnd,
               addMonths(paidAt, 1),
             ),
-            gateway: "mercadopago",
+            gateway: process.env.PAYMENT_PROVIDER ?? "asaas",
           },
         });
       } else if (
@@ -436,7 +436,7 @@ export async function applyRecurringPayment(
       status,
       amount: payment.amount,
       method: payment.method,
-      gateway: "mercadopago",
+      gateway: process.env.PAYMENT_PROVIDER ?? "asaas",
       gatewayPaymentId: payment.id,
       consumerSubscriptionId: sub.id,
       barbershopId: sub.barbershopId,
