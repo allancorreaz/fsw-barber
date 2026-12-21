@@ -24,8 +24,9 @@ type NearbyBarbershop = {
   phone: string | null;
   website: string | null;
   openingHours: string | null;
-  osmUrl: string | null;
+  sourceUrl: string | null;
   mapsUrl: string;
+  externalRating: { average: number; count: number } | null;
   platform: {
     id: string;
     rating: { average: number; count: number } | null;
@@ -59,6 +60,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
   const [barbershops, setBarbershops] = useState<NearbyBarbershop[]>([]);
   const [message, setMessage] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+  const [source, setSource] = useState("");
   const autoStarted = useRef(false);
 
   const searchNearby = () => {
@@ -99,6 +101,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
           }
 
           setBarbershops(data.barbershops);
+          setSource(data.mapUnavailable ? "" : data.source);
           setStatus("success");
           if (data.mapUnavailable) {
             setMessage(
@@ -224,7 +227,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                 </p>
                 <p className="mt-1 text-xs text-neutral-500">
                   Ordenados pela distância da sua localização · raio de{" "}
-                  {radiusKm} km
+                  {radiusKm} km{source ? ` · dados: ${source}` : ""}
                 </p>
               </div>
               <span className="rounded-full border border-[#c8f169]/20 bg-[#c8f169]/[0.07] px-3 py-1.5 text-xs font-semibold text-[#d8f69c]">
@@ -317,10 +320,22 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                           Barbearia sem cadastro na plataforma
                         </div>
                         <p className="mt-2 text-xs leading-5 text-neutral-400">
-                          Por isso não é possível ver detalhes, avaliações ou
-                          agendar por aqui. Entre em contato diretamente com a
-                          barbearia.
+                          Por isso não é possível ver detalhes ou agendar por
+                          aqui. Entre em contato diretamente com a barbearia.
                         </p>
+                        {barbershop.externalRating && (
+                          <p className="mt-2 inline-flex items-center gap-1 text-xs text-neutral-300">
+                            <Star
+                              size={12}
+                              className="fill-[#c8f169] text-[#c8f169]"
+                            />
+                            {barbershop.externalRating.average.toFixed(1)}
+                            <span className="text-neutral-500">
+                              ({barbershop.externalRating.count} avaliações no
+                              Google)
+                            </span>
+                          </p>
+                        )}
                       </div>
                     )}
 
@@ -356,14 +371,17 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                       >
                         <Navigation size={13} /> Como chegar
                       </a>
-                      {barbershop.osmUrl && (
+                      {barbershop.sourceUrl && (
                         <a
-                          href={barbershop.osmUrl}
+                          href={barbershop.sourceUrl}
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1.5 text-neutral-500 hover:text-neutral-300"
                         >
-                          <ExternalLink size={13} /> Fonte do mapa
+                          <ExternalLink size={13} />{" "}
+                          {source === "Google Maps"
+                            ? "Ver no Google Maps"
+                            : "Fonte do mapa"}
                         </a>
                       )}
                     </div>
