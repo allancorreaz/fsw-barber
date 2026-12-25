@@ -160,7 +160,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
             action={addStarterProducts.bind(null, barbershopId)}
             className="mt-4"
           >
-            <button className="text-sm font-bold text-[#00d6ca]">
+            <button className="text-sm font-bold text-[#d4d4d8]">
               Ou começar com uma lista pronta de itens comuns
             </button>
           </form>
@@ -236,7 +236,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
                     type="checkbox"
                     name="active"
                     defaultChecked={product.active}
-                    className="accent-[#00d6ca]"
+                    className="accent-[#d4d4d8]"
                   />{" "}
                   Ativo
                 </label>

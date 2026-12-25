@@ -51,7 +51,7 @@ export default async function Home() {
             className="flex items-center gap-2.5"
             aria-label="Barber início"
           >
-            <span className="grid size-9 place-items-center rounded-xl bg-[#00d6ca] text-black">
+            <span className="grid size-9 place-items-center rounded-xl bg-[#d4d4d8] text-black">
               <Sparkles size={19} strokeWidth={2.4} />
             </span>
             <span className="text-xl font-black tracking-[-0.06em]">
@@ -70,7 +70,7 @@ export default async function Home() {
             {user ? (
               <Link
                 href="/account"
-                className="rounded-full border border-[#00d6ca]/40 px-4 py-2.5 text-sm font-semibold text-[#7ff0e8] transition hover:bg-[#00d6ca]/10"
+                className="rounded-full border border-[#d4d4d8]/40 px-4 py-2.5 text-sm font-semibold text-[#ededed] transition hover:bg-[#d4d4d8]/10"
               >
                 Minha conta
               </Link>
@@ -78,7 +78,7 @@ export default async function Home() {
               <>
                 <Link
                   href="/login"
-                  className="rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold transition hover:border-[#00d6ca]/60 hover:text-[#00d6ca]"
+                  className="rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold transition hover:border-[#d4d4d8]/60 hover:text-[#d4d4d8]"
                 >
                   Entrar
                 </Link>
@@ -92,7 +92,7 @@ export default async function Home() {
             )}
             <Link
               href="/barbershops"
-              className="hidden rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold transition hover:border-[#00d6ca]/60 hover:text-[#00d6ca] sm:inline-flex"
+              className="hidden rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold transition hover:border-[#d4d4d8]/60 hover:text-[#d4d4d8] sm:inline-flex"
             >
               Explorar barbearias
             </Link>
@@ -102,8 +102,8 @@ export default async function Home() {
 
       <section className="container-shell grid gap-12 pt-16 pb-20 md:grid-cols-[1.08fr_.92fr] md:items-center md:pt-24 md:pb-28 [&>*]:min-w-0">
         <div>
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#00d6ca]/20 bg-[#00d6ca]/[0.07] px-3.5 py-2 text-xs font-semibold tracking-wide text-[#7ff0e8]">
-            <span className="size-1.5 rounded-full bg-[#00d6ca]" />
+          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#d4d4d8]/20 bg-[#d4d4d8]/[0.07] px-3.5 py-2 text-xs font-semibold tracking-wide text-[#ededed]">
+            <span className="size-1.5 rounded-full bg-[#d4d4d8]" />
             SEU PRÓXIMO CORTE COMEÇA AQUI
           </div>
           <h1 className="max-w-[700px] text-5xl leading-[1.04] font-black tracking-[-0.065em] sm:text-6xl lg:text-[4.65rem]">
@@ -150,7 +150,7 @@ export default async function Home() {
           </div>
         </div>
         <div className="relative mx-auto w-full max-w-[490px]">
-          <div className="absolute -inset-8 rounded-full bg-[#00d6ca]/[0.07] blur-3xl" />
+          <div className="absolute -inset-8 rounded-full bg-[#d4d4d8]/[0.07] blur-3xl" />
           <div className="surface relative overflow-hidden rounded-[2rem] p-5 sm:p-7">
             <div className="flex items-center justify-between">
               <div>
@@ -161,16 +161,16 @@ export default async function Home() {
                   Cuidado nos detalhes.
                 </p>
               </div>
-              <span className="grid size-11 place-items-center rounded-2xl bg-[#00d6ca]/10 text-[#00d6ca]">
+              <span className="grid size-11 place-items-center rounded-2xl bg-[#d4d4d8]/10 text-[#d4d4d8]">
                 <Star size={20} />
               </span>
             </div>
-            <div className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-[#141d25]">
-              <div className="relative flex h-[230px] items-end overflow-hidden bg-[radial-gradient(ellipse_at_70%_20%,rgba(0,214,202,.25),transparent_35%),linear-gradient(135deg,#0f3b3d,#141d25_55%,#0c1117)] p-6">
+            <div className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-[#222222]">
+              <div className="relative flex h-[230px] items-end overflow-hidden bg-[radial-gradient(ellipse_at_70%_20%,rgba(255,255,255,0.05),transparent_35%),linear-gradient(135deg,#29292c,#222222_55%,#171717)] p-6">
                 <div className="absolute top-8 right-8 size-36 rounded-full border border-white/10" />
-                <div className="absolute top-16 right-16 size-20 rounded-full border border-[#00d6ca]/30" />
+                <div className="absolute top-16 right-16 size-20 rounded-full border border-[#d4d4d8]/30" />
                 <div className="relative">
-                  <p className="text-xs font-semibold tracking-[0.2em] text-[#7ff0e8] uppercase">
+                  <p className="text-xs font-semibold tracking-[0.2em] text-[#ededed] uppercase">
                     Encontre seu lugar
                   </p>
                   <p className="mt-2 max-w-[240px] text-3xl leading-tight font-black tracking-[-0.05em]">
@@ -185,7 +185,7 @@ export default async function Home() {
                     Descubra opções e serviços
                   </p>
                 </div>
-                <span className="grid size-10 place-items-center rounded-full bg-white/5 text-[#00d6ca]">
+                <span className="grid size-10 place-items-center rounded-full bg-white/5 text-[#d4d4d8]">
                   <ArrowRight size={18} />
                 </span>
               </div>
@@ -207,8 +207,8 @@ export default async function Home() {
               </div>
             </div>
           </div>
-          <div className="absolute -bottom-5 -left-4 hidden items-center gap-3 rounded-2xl border border-white/10 bg-[#141d25] px-4 py-3 shadow-2xl sm:flex">
-            <span className="grid size-9 place-items-center rounded-xl bg-[#00d6ca] text-black">
+          <div className="absolute -bottom-5 -left-4 hidden items-center gap-3 rounded-2xl border border-white/10 bg-[#222222] px-4 py-3 shadow-2xl sm:flex">
+            <span className="grid size-9 place-items-center rounded-xl bg-[#d4d4d8] text-black">
               <Check size={18} />
             </span>
             <div>
@@ -227,7 +227,7 @@ export default async function Home() {
       >
         <div className="container-shell">
           <div className="max-w-xl">
-            <p className="text-xs font-bold tracking-[0.2em] text-[#00d6ca] uppercase">
+            <p className="text-xs font-bold tracking-[0.2em] text-[#d4d4d8] uppercase">
               Uma experiência melhor
             </p>
             <h2 className="mt-4 text-3xl font-black tracking-[-0.05em] sm:text-4xl">
@@ -241,7 +241,7 @@ export default async function Home() {
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {benefits.map(({ icon: Icon, title, description }, index) => (
               <article key={title} className="surface rounded-2xl p-6">
-                <div className="grid size-11 place-items-center rounded-xl bg-[#00d6ca]/10 text-[#00d6ca]">
+                <div className="grid size-11 place-items-center rounded-xl bg-[#d4d4d8]/10 text-[#d4d4d8]">
                   <Icon size={21} />
                 </div>
                 <p className="mt-7 text-xs font-bold tracking-widest text-neutral-600">
@@ -259,7 +259,7 @@ export default async function Home() {
       <section id="como-funciona" className="container-shell py-16 md:py-20">
         <div className="grid gap-10 md:grid-cols-[.8fr_1.2fr] md:items-center">
           <div>
-            <p className="text-xs font-bold tracking-[0.2em] text-[#00d6ca] uppercase">
+            <p className="text-xs font-bold tracking-[0.2em] text-[#d4d4d8] uppercase">
               Simples assim
             </p>
             <h2 className="mt-4 text-3xl font-black tracking-[-0.05em] sm:text-4xl">
@@ -267,7 +267,7 @@ export default async function Home() {
             </h2>
             <Link
               href="/barbershops"
-              className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#00d6ca] hover:gap-3"
+              className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#d4d4d8] hover:gap-3"
             >
               Começar agora <ArrowRight size={17} />
             </Link>
@@ -278,7 +278,7 @@ export default async function Home() {
                 key={step}
                 className="surface flex items-center gap-4 rounded-2xl p-5"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#00d6ca] text-sm font-black text-black">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#d4d4d8] text-sm font-black text-black">
                   0{index + 1}
                 </span>
                 <span className="text-sm font-semibold text-neutral-200 sm:text-base">

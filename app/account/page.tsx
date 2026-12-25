@@ -127,7 +127,7 @@ export default async function AccountPage({ searchParams }: Props) {
         </Link>
         <div className="flex items-center gap-4 text-sm">
           {isPlatformAdmin(user.email) && (
-            <Link href="/admin" className="text-[#00d6ca]">
+            <Link href="/admin" className="text-[#d4d4d8]">
               Admin
             </Link>
           )}
@@ -144,7 +144,7 @@ export default async function AccountPage({ searchParams }: Props) {
       </header>
 
       <section className="py-10">
-        <p className="text-xs font-bold tracking-[0.2em] text-[#00d6ca] uppercase">
+        <p className="text-xs font-bold tracking-[0.2em] text-[#d4d4d8] uppercase">
           Minha conta
         </p>
         <h1 className="mt-3 text-3xl font-black">Olá, {user.name}.</h1>
@@ -162,7 +162,7 @@ export default async function AccountPage({ searchParams }: Props) {
         {upcoming.length === 0 ? (
           <p className="mt-3 text-sm text-neutral-500">
             Nenhum agendamento futuro.{" "}
-            <Link href="/barbershops" className="text-[#00d6ca]">
+            <Link href="/barbershops" className="text-[#d4d4d8]">
               Encontrar barbearia
             </Link>
           </p>
@@ -198,10 +198,10 @@ export default async function AccountPage({ searchParams }: Props) {
                     </p>
                     <p className="mt-1 text-xs">
                       {booking.coveredByPlan ? (
-                        <span className="text-[#7ff0e8]">Incluso no plano</span>
+                        <span className="text-[#ededed]">Incluso no plano</span>
                       ) : (
                         <span
-                          className={paid ? "text-[#7ff0e8]" : "text-amber-100"}
+                          className={paid ? "text-[#ededed]" : "text-amber-100"}
                         >
                           {brl(booking.priceAtBooking)} ·{" "}
                           {paid ? "pago" : "a pagar"}
@@ -275,7 +275,7 @@ export default async function AccountPage({ searchParams }: Props) {
                           name="rating"
                           value={value}
                           required
-                          className="accent-[#00d6ca]"
+                          className="accent-[#d4d4d8]"
                         />
                         {value}★
                       </label>
@@ -286,7 +286,7 @@ export default async function AccountPage({ searchParams }: Props) {
                     rows={2}
                     maxLength={500}
                     placeholder="Comentário (opcional)"
-                    className="w-full rounded-xl border border-white/10 bg-[#141d25] px-3 py-2 text-sm outline-none focus:border-[#00d6ca]"
+                    className="w-full rounded-xl border border-white/10 bg-[#222222] px-3 py-2 text-sm outline-none focus:border-[#d4d4d8]"
                   />
                   <button className="accent-button rounded-lg px-4 py-2 text-xs font-bold">
                     Enviar avaliação
@@ -412,7 +412,7 @@ export default async function AccountPage({ searchParams }: Props) {
               const role = roleByShop.get(shop.id);
               return (
                 <article key={shop.id} className="surface rounded-2xl p-5">
-                  <p className="text-xs font-semibold tracking-wide text-[#00d6ca] uppercase">
+                  <p className="text-xs font-semibold tracking-wide text-[#d4d4d8] uppercase">
                     {role ? ROLE_LABEL[role] : ""}
                   </p>
                   <h3 className="mt-2 text-lg font-bold">{shop.name}</h3>
@@ -421,7 +421,7 @@ export default async function AccountPage({ searchParams }: Props) {
                   </p>
                   <Link
                     href={`/dashboard/${shop.id}`}
-                    className="mt-5 inline-flex text-sm font-bold text-[#00d6ca] hover:underline"
+                    className="mt-5 inline-flex text-sm font-bold text-[#d4d4d8] hover:underline"
                   >
                     Abrir painel →
                   </Link>

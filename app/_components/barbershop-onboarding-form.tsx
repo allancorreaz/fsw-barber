@@ -49,7 +49,7 @@ export function BarbershopOnboardingForm() {
           minLength={2}
           maxLength={120}
           placeholder="Ex.: FSW Barber"
-          className="mt-2 w-full rounded-xl border border-white/10 bg-[#141d25] px-4 py-3 outline-none focus:border-[#00d6ca]"
+          className="mt-2 w-full rounded-xl border border-white/10 bg-[#222222] px-4 py-3 outline-none focus:border-[#d4d4d8]"
         />
       </label>
       <label className="block text-sm">
@@ -60,7 +60,7 @@ export function BarbershopOnboardingForm() {
           minLength={5}
           maxLength={240}
           placeholder="Rua, número, bairro, cidade - UF"
-          className="mt-2 w-full rounded-xl border border-white/10 bg-[#141d25] px-4 py-3 outline-none focus:border-[#00d6ca]"
+          className="mt-2 w-full rounded-xl border border-white/10 bg-[#222222] px-4 py-3 outline-none focus:border-[#d4d4d8]"
         />
       </label>
       <label className="block text-sm">
@@ -70,7 +70,7 @@ export function BarbershopOnboardingForm() {
           maxLength={30}
           autoComplete="tel"
           placeholder="(21) 99999-9999"
-          className="mt-2 w-full rounded-xl border border-white/10 bg-[#141d25] px-4 py-3 outline-none focus:border-[#00d6ca]"
+          className="mt-2 w-full rounded-xl border border-white/10 bg-[#222222] px-4 py-3 outline-none focus:border-[#d4d4d8]"
         />
       </label>
       <label className="block text-sm">
@@ -80,7 +80,7 @@ export function BarbershopOnboardingForm() {
           maxLength={1000}
           rows={4}
           placeholder="Conte um pouco sobre sua barbearia..."
-          className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-[#141d25] px-4 py-3 outline-none focus:border-[#00d6ca]"
+          className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-[#222222] px-4 py-3 outline-none focus:border-[#d4d4d8]"
         />
       </label>
       <div className="grid gap-3 sm:grid-cols-2">

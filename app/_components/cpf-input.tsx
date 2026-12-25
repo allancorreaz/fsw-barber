@@ -11,7 +11,7 @@ export function CpfInput({ className = "" }: { className?: string }) {
         placeholder="000.000.000-00"
         pattern="[0-9.\-/ ]{11,18}"
         maxLength={18}
-        className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00d6ca]/60"
+        className="mt-1 w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-sm text-white outline-none focus:border-[#d4d4d8]/60"
       />
     </label>
   );
