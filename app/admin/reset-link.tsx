@@ -17,7 +17,7 @@ export function ResetLinkForm() {
         required
         placeholder="E-mail da conta"
         aria-label="E-mail da conta"
-        className="w-full rounded-xl border border-white/10 bg-[#141d25] px-3 py-2.5 text-sm"
+        className="w-full rounded-xl border border-white/10 bg-[#222222] px-3 py-2.5 text-sm"
       />
       <button
         disabled={pending}

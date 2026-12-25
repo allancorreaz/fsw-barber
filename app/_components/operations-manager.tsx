@@ -243,7 +243,7 @@ export function OperationsManager({
         )}
         <button
           disabled={loading}
-          className="mt-6 w-full rounded-lg bg-[#00d6ca] px-4 py-3 font-bold text-black disabled:opacity-50"
+          className="mt-6 w-full rounded-lg bg-[#d4d4d8] px-4 py-3 font-bold text-black disabled:opacity-50"
         >
           {loading ? "Salvando..." : "Salvar"}
         </button>
@@ -305,7 +305,7 @@ export function OperationsManager({
                 </p>
                 <Link
                   href={`/dashboard/${barbershopId}/professionals/${professional.id}/schedule`}
-                  className="mt-3 inline-block text-xs font-semibold text-[#00d6ca]"
+                  className="mt-3 inline-block text-xs font-semibold text-[#d4d4d8]"
                 >
                   Configurar jornada e folgas →
                 </Link>

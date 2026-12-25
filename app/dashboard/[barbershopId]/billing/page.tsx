@@ -136,7 +136,7 @@ export default async function BillingPage({ params, searchParams }: Props) {
               </p>
               {cardRegistered ? (
                 <div className="mt-4 space-y-3">
-                  <p className="text-sm text-[#7ff0e8]">
+                  <p className="text-sm text-[#ededed]">
                     Cartão cadastrado. A renovação é automática.
                   </p>
                   <form action={refreshSaasStatus.bind(null, barbershopId)}>
@@ -168,7 +168,7 @@ export default async function BillingPage({ params, searchParams }: Props) {
                 className="mt-4"
               >
                 {needsDocument && <CpfInput className="mb-3" />}
-                <button className="rounded-xl border border-[#00d6ca]/30 px-5 py-3 text-sm font-bold text-[#7ff0e8] hover:bg-[#00d6ca]/10">
+                <button className="rounded-xl border border-[#d4d4d8]/30 px-5 py-3 text-sm font-bold text-[#ededed] hover:bg-[#d4d4d8]/10">
                   Pagar {brl(sub.amount)} com Pix
                 </button>
               </form>

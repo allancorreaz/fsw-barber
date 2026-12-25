@@ -15,7 +15,7 @@ export default async function LoginPage({
         <Link href="/" className="text-xl font-black">
           barber<span className="accent-text">.</span>
         </Link>
-        <p className="mt-8 text-xs font-bold tracking-[0.2em] text-[#00d6ca] uppercase">
+        <p className="mt-8 text-xs font-bold tracking-[0.2em] text-[#d4d4d8] uppercase">
           Bem-vindo de volta
         </p>
         <h1 className="mt-3 text-3xl font-black">Entrar na sua conta</h1>
@@ -32,7 +32,7 @@ export default async function LoginPage({
                 ? `/register?next=${encodeURIComponent(redirectTo)}`
                 : "/register"
             }
-            className="font-semibold text-[#00d6ca]"
+            className="font-semibold text-[#d4d4d8]"
           >
             Criar conta
           </Link>
