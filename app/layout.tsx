@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/sora";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
 import { SiteCredit } from "./_components/site-credit";
 import "./globals.css";
 

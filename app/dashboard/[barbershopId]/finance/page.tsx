@@ -289,7 +289,7 @@ export default async function FinancePage({ params, searchParams }: Props) {
             <a
               key={item.key}
               href={`?period=${item.key}`}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${item.key === period ? "bg-[#00d6ca] text-black" : "border border-white/10 text-neutral-400"}`}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${item.key === period ? "bg-[#d4d4d8] text-black" : "border border-white/10 text-neutral-400"}`}
             >
               {item.label}
             </a>
@@ -320,7 +320,7 @@ export default async function FinancePage({ params, searchParams }: Props) {
               className="group relative flex h-full flex-1 items-end"
             >
               <div
-                className="w-full rounded-t bg-[#00d6ca]/80 transition group-hover:bg-[#00d6ca]"
+                className="w-full rounded-t bg-[#d4d4d8]/80 transition group-hover:bg-[#d4d4d8]"
                 style={{
                   height: `${Math.max(day.value > 0 ? 3 : 1, (day.value / maxDay) * 100)}%`,
                   opacity: day.value > 0 ? 1 : 0.15,

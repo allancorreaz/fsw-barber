@@ -47,7 +47,7 @@ export default async function ResetPasswordPage({
         )}
         <Link
           href="/login"
-          className="mt-5 inline-block text-sm text-[#00d6ca]"
+          className="mt-5 inline-block text-sm text-[#d4d4d8]"
         >
           Voltar ao login
         </Link>

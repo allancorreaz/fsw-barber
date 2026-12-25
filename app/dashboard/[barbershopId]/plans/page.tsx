@@ -89,7 +89,7 @@ function PlanFields({
                 name="serviceIds"
                 value={service.id}
                 defaultChecked={values.serviceIds?.includes(service.id)}
-                className="accent-[#00d6ca]"
+                className="accent-[#d4d4d8]"
               />
               {service.name}{" "}
               <span className="ml-auto text-xs text-neutral-500">
@@ -109,7 +109,7 @@ function PlanFields({
             type="checkbox"
             name="active"
             defaultChecked={values.active}
-            className="accent-[#00d6ca]"
+            className="accent-[#d4d4d8]"
           />{" "}
           Plano disponível para novas assinaturas
         </label>
@@ -203,7 +203,7 @@ export default async function PlansPage({ params, searchParams }: Props) {
                 </span>
               </span>
               <span className="text-right">
-                <span className="block text-xl font-black text-[#00d6ca]">
+                <span className="block text-xl font-black text-[#d4d4d8]">
                   {brl(plan.price)}
                   <span className="text-xs font-normal text-neutral-500">
                     /mês
