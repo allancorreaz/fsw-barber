@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { LocateFixed } from "lucide-react";
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-[#171717] px-3 py-2.5 text-sm text-white outline-none focus:border-[#c8f169]";
+  "w-full rounded-xl border border-white/10 bg-[#141d25] px-3 py-2.5 text-sm text-white outline-none focus:border-[#00d6ca]";
 
 /** Campos de latitude/longitude com botão para usar o GPS do aparelho. */
 export function LocationFields({
@@ -66,7 +66,7 @@ export function LocationFields({
         <button
           type="button"
           onClick={useCurrentPosition}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-neutral-200 hover:border-[#c8f169]/40"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-neutral-200 hover:border-[#00d6ca]/40"
         >
           <LocateFixed size={16} /> Estou na barbearia
         </button>

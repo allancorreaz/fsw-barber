@@ -149,7 +149,7 @@ export function DashboardShell({
               aria-current={item.key === active ? "page" : undefined}
               className={`shrink-0 border-b-2 px-3 py-3 text-sm font-semibold transition ${
                 item.key === active
-                  ? "border-[#c8f169] text-white"
+                  ? "border-[#00d6ca] text-white"
                   : "border-transparent text-neutral-500 hover:text-neutral-200"
               }`}
             >
@@ -160,8 +160,8 @@ export function DashboardShell({
       </header>
 
       {access.state === "trial" && isOwner && (
-        <div className="border-b border-[#c8f169]/15 bg-[#c8f169]/[0.06]">
-          <p className="container-shell py-2.5 text-xs text-[#d8f69c]">
+        <div className="border-b border-[#00d6ca]/15 bg-[#00d6ca]/[0.06]">
+          <p className="container-shell py-2.5 text-xs text-[#7ff0e8]">
             Período de teste grátis até{" "}
             {formatDate(access.subscription.currentPeriodEnd)}.{" "}
             <Link href={`${base}/billing`} className="font-bold underline">
@@ -192,7 +192,7 @@ export function DashboardShell({
       <section className="container-shell py-8 sm:py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold tracking-[0.2em] text-[#c8f169] uppercase">
+            <p className="text-xs font-bold tracking-[0.2em] text-[#00d6ca] uppercase">
               {ROLE_LABEL[mainRole]}
             </p>
             <h1 className="mt-2 text-3xl font-black tracking-tight">{title}</h1>
@@ -219,7 +219,7 @@ export function Notice({
 }) {
   const styles = {
     info: "border-white/10 bg-white/[0.03] text-neutral-300",
-    success: "border-[#c8f169]/25 bg-[#c8f169]/[0.08] text-[#d8f69c]",
+    success: "border-[#00d6ca]/25 bg-[#00d6ca]/[0.08] text-[#7ff0e8]",
     error: "border-red-400/25 bg-red-400/[0.08] text-red-200",
     warning: "border-amber-300/25 bg-amber-300/[0.08] text-amber-100",
   }[tone];
@@ -234,4 +234,4 @@ export function Notice({
 }
 
 export const inputClass =
-  "w-full rounded-xl border border-white/10 bg-[#171717] px-3 py-2.5 text-sm text-white outline-none focus:border-[#c8f169]";
+  "w-full rounded-xl border border-white/10 bg-[#141d25] px-3 py-2.5 text-sm text-white outline-none focus:border-[#00d6ca]";

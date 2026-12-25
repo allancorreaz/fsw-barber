@@ -41,7 +41,7 @@ export default async function ProfessionalSchedulePage({ params }: Props) {
       >
         ← Voltar
       </Link>
-      <p className="mt-8 text-xs font-bold tracking-[0.2em] text-[#c8f169] uppercase">
+      <p className="mt-8 text-xs font-bold tracking-[0.2em] text-[#00d6ca] uppercase">
         Agenda profissional
       </p>
       <h1 className="mt-2 text-3xl font-black">{professional.name}</h1>

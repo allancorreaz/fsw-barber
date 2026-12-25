@@ -78,7 +78,7 @@ export default async function BarbershopsPage({
       </header>
 
       <section className="container-shell py-12 md:py-16">
-        <p className="text-xs font-bold tracking-[0.2em] text-[#c8f169] uppercase">
+        <p className="text-xs font-bold tracking-[0.2em] text-[#00d6ca] uppercase">
           Descubra seu próximo lugar
         </p>
         <h1 className="mt-3 text-4xl font-black tracking-[-0.06em] sm:text-5xl">
@@ -158,7 +158,7 @@ export default async function BarbershopsPage({
                   className="surface overflow-hidden rounded-2xl"
                 >
                   <div
-                    className="relative flex h-44 items-end bg-[radial-gradient(ellipse_at_75%_20%,rgba(200,241,105,.2),transparent_38%),linear-gradient(135deg,#30352a,#171717_60%,#0c0c0c)] p-5"
+                    className="relative flex h-44 items-end bg-[radial-gradient(ellipse_at_75%_20%,rgba(0,214,202,.2),transparent_38%),linear-gradient(135deg,#0f3b3d,#141d25_60%,#101920)] p-5"
                     style={
                       barbershop.imageUrl
                         ? {
@@ -190,7 +190,7 @@ export default async function BarbershopsPage({
                       </span>
                       <Link
                         href={`/barbershops/${barbershop.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#c8f169]"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#00d6ca]"
                       >
                         Ver detalhes e planos <ArrowRight size={14} />
                       </Link>
@@ -202,7 +202,7 @@ export default async function BarbershopsPage({
           </div>
         ) : (
           <div className="surface mt-6 rounded-2xl px-6 py-14 text-center">
-            <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#c8f169]/10 text-[#c8f169]">
+            <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#00d6ca]/10 text-[#00d6ca]">
               <Scissors size={23} />
             </span>
             <h2 className="mt-5 text-xl font-bold">
@@ -218,7 +218,7 @@ export default async function BarbershopsPage({
             {term && (
               <Link
                 href="/barbershops"
-                className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#c8f169]"
+                className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#00d6ca]"
               >
                 Limpar busca <ArrowRight size={15} />
               </Link>
