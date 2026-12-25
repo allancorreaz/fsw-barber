@@ -1,3 +1,4 @@
+import { HelpTip } from "@/app/_components/help-tip";
 import {
   DashboardShell,
   Notice,
@@ -54,7 +55,13 @@ export default async function SettingsPage({ params, searchParams }: Props) {
 
       {provider.id === "asaas" ? (
         <section className="surface rounded-2xl p-6">
-          <h2 className="text-lg font-bold">Recebimento pelo Asaas</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold">Recebimento pelo Asaas</h2>
+            <HelpTip
+              title="Recebimento pelo Asaas"
+              text="Ligue sua conta Asaas para o dinheiro de planos e serviços cair direto nela."
+            />
+          </div>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-400">
             Os planos e os serviços pagos online caem direto na conta Asaas da
             barbearia (a conta é grátis, sem mensalidade). O cliente digita o
@@ -117,7 +124,13 @@ export default async function SettingsPage({ params, searchParams }: Props) {
         </section>
       ) : (
         <section className="surface rounded-2xl p-6">
-          <h2 className="text-lg font-bold">Recebimento pelo Mercado Pago</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold">Recebimento pelo Mercado Pago</h2>
+            <HelpTip
+              title="Recebimento pelo Mercado Pago"
+              text="Ligue sua conta Mercado Pago para o dinheiro dos clientes cair direto nela."
+            />
+          </div>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-400">
             Os planos e os serviços pagos online caem direto na conta Mercado
             Pago da barbearia. O cliente digita o cartão na página do Mercado
@@ -158,7 +171,13 @@ export default async function SettingsPage({ params, searchParams }: Props) {
         action={updateBarbershopSettings.bind(null, barbershopId)}
         className="surface mt-6 grid gap-4 rounded-2xl p-6 sm:grid-cols-2"
       >
-        <h2 className="text-lg font-bold sm:col-span-2">Dados da barbearia</h2>
+        <div className="flex items-center justify-between gap-3 sm:col-span-2">
+          <h2 className="text-lg font-bold">Dados da barbearia</h2>
+          <HelpTip
+            title="Dados da barbearia"
+            text="Nome, contato, endereço e localização que os clientes veem. A localização faz a barbearia aparecer na busca próxima."
+          />
+        </div>
         <label className="text-sm">
           Nome
           <input

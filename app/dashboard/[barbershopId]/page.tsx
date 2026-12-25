@@ -2,6 +2,8 @@ import { getPaymentProvider, hasOnlinePayments } from "@/app/_lib/payments";
 import Link from "next/link";
 import { CheckCircle2, Circle } from "lucide-react";
 import { DashboardShell } from "@/app/_components/dashboard-shell";
+import { HelpTip } from "@/app/_components/help-tip";
+import { OwnerTour } from "@/app/_components/owner-tour";
 import {
   ALL_STAFF,
   professionalForUser,
@@ -105,11 +107,13 @@ export default async function BarbershopDashboardPage({ params }: Props) {
     {
       label: isFrontDesk ? "Atendimentos hoje" : "Seus atendimentos hoje",
       value: todayBookings,
+      help: "Quantos atendimentos estão marcados para hoje, sem contar os cancelados.",
       href: `${base}/agenda`,
     },
     {
       label: "Aguardando confirmação",
       value: pending,
+      help: "Pedidos de clientes esperando você confirmar. Toque no card para abrir a agenda.",
       href: `${base}/agenda?status=REQUESTED`,
     },
     ...(isFrontDesk
@@ -117,6 +121,7 @@ export default async function BarbershopDashboardPage({ params }: Props) {
           {
             label: "Assinantes ativos",
             value: activeSubscribers,
+            help: "Clientes com plano dentro do período pago.",
             href: `${base}/subscribers`,
           },
         ]
@@ -133,18 +138,23 @@ export default async function BarbershopDashboardPage({ params }: Props) {
       title={ctx.barbershop.name}
       description={ctx.barbershop.address}
     >
+      {ctx.roles.includes("OWNER") && <OwnerTour barbershopId={barbershopId} />}
       <div className="grid gap-4 sm:grid-cols-3">
         {cards.map((card) => (
-          <Link
-            key={card.label}
-            href={card.href}
-            className="surface rounded-2xl p-5 transition hover:border-[#d4d4d8]/40"
-          >
-            <p className="text-sm text-neutral-400">{card.label}</p>
-            <p className="mt-3 text-3xl font-black tabular-nums">
-              {card.value}
-            </p>
-          </Link>
+          <div key={card.label} className="relative">
+            <Link
+              href={card.href}
+              className="surface block rounded-2xl p-5 transition hover:border-[#d4d4d8]/40"
+            >
+              <p className="pr-9 text-sm text-neutral-400">{card.label}</p>
+              <p className="mt-3 text-3xl font-black tabular-nums">
+                {card.value}
+              </p>
+            </Link>
+            <div className="absolute top-4 right-4">
+              <HelpTip title={card.label} text={card.help} />
+            </div>
+          </div>
         ))}
       </div>
 
@@ -172,7 +182,13 @@ export default async function BarbershopDashboardPage({ params }: Props) {
 
       {isManagement && (
         <div className="surface mt-6 rounded-2xl p-6">
-          <h2 className="text-lg font-bold">Configuração da barbearia</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold">Configuração da barbearia</h2>
+            <HelpTip
+              title="Configuração da barbearia"
+              text="A lista do que falta para os clientes conseguirem assinar e agendar. Cada item leva à tela certa e é riscado quando fica pronto."
+            />
+          </div>
           <p className="mt-1 text-sm text-neutral-400">
             Complete os passos para os clientes conseguirem assinar e agendar.
           </p>

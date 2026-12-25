@@ -1,3 +1,4 @@
+import { HelpTip } from "@/app/_components/help-tip";
 import { DashboardShell, inputClass } from "@/app/_components/dashboard-shell";
 import { Flash } from "@/app/_components/flash";
 import { MANAGEMENT, requireDashboard } from "@/app/_lib/access";
@@ -248,7 +249,13 @@ export default async function ProductsPage({ params, searchParams }: Props) {
       </div>
 
       <article className="surface mt-6 rounded-2xl p-5">
-        <h2 className="font-bold">Consumo por serviço</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-bold">Consumo por serviço</h2>
+          <HelpTip
+            title="Consumo por serviço"
+            text="Diga quanto de cada insumo um serviço gasta. Ao concluir o atendimento, o estoque baixa sozinho."
+          />
+        </div>
         <p className="mt-1 text-sm text-neutral-400">
           Ao concluir um atendimento, o estoque baixa sozinho. Ex.: um frasco
           que rende 20 barbas gasta 0,05 por barba.
