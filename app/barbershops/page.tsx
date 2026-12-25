@@ -101,7 +101,7 @@ export default async function BarbershopsPage({
             defaultValue={term}
             placeholder="Digite o nome de uma barbearia..."
             aria-label="Buscar barbearia"
-            className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-neutral-600"
+            className="min-w-0 flex-1 border-0 bg-transparent py-3 text-sm outline-none placeholder:text-neutral-600"
           />
           <button
             type="submit"
