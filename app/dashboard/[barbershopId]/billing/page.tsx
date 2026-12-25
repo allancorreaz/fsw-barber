@@ -1,5 +1,6 @@
 import { CpfInput } from "@/app/_components/cpf-input";
 import { getPaymentProvider } from "@/app/_lib/payments";
+import { HelpTip } from "@/app/_components/help-tip";
 import { DashboardShell, Notice } from "@/app/_components/dashboard-shell";
 import { Flash } from "@/app/_components/flash";
 import { ALL_STAFF, requireDashboard } from "@/app/_lib/access";
@@ -128,7 +129,13 @@ export default async function BillingPage({ params, searchParams }: Props) {
         ) : (
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-white/10 p-5">
-              <h2 className="font-bold">Cartão de crédito recorrente</h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-bold">Cartão de crédito recorrente</h2>
+                <HelpTip
+                  title="Cartão de crédito recorrente"
+                  text="A mensalidade é cobrada sozinha todo mês no cartão."
+                />
+              </div>
               <p className="mt-2 text-sm text-neutral-400">
                 Cobrança automática todo mês.{" "}
                 {access.state === "trial" &&
@@ -158,7 +165,13 @@ export default async function BillingPage({ params, searchParams }: Props) {
               )}
             </div>
             <div className="rounded-2xl border border-white/10 p-5">
-              <h2 className="font-bold">Pix (1 mês)</h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-bold">Pix (1 mês)</h2>
+                <HelpTip
+                  title="Pix (1 mês)"
+                  text="Você paga um mês de cada vez, quando quiser renovar."
+                />
+              </div>
               <p className="mt-2 text-sm text-neutral-400">
                 Pague um mês por vez via Pix. A liberação é automática após a
                 confirmação.
@@ -178,7 +191,13 @@ export default async function BillingPage({ params, searchParams }: Props) {
       </section>
 
       <section className="surface mt-6 rounded-2xl p-6">
-        <h2 className="font-bold">Histórico de pagamentos</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-bold">Histórico de pagamentos</h2>
+          <HelpTip
+            title="Histórico de pagamentos"
+            text="As mensalidades já geradas e a situação de cada uma."
+          />
+        </div>
         {payments.length === 0 ? (
           <p className="mt-3 text-sm text-neutral-500">
             Nenhum pagamento ainda.

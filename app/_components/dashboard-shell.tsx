@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { MemberRole } from "@prisma/client";
 import type { ReactNode } from "react";
+import { HelpTip } from "@/app/_components/help-tip";
 import { ROLE_LABEL } from "@/app/_lib/access";
 import type { PlatformState } from "@/app/_lib/billing";
 import { formatDate } from "@/app/_lib/format";
@@ -88,6 +89,32 @@ const NAV: Array<{
   },
   { key: "billing", label: "Mensalidade", path: "/billing", roles: ["OWNER"] },
 ];
+
+const HELP: Record<NavKey, string> = {
+  overview:
+    "O resumo do dia: atendimentos, pedidos esperando confirmação, assinantes ativos e o que ainda falta configurar.",
+  agenda:
+    "Os atendimentos de cada dia. Confirme o pedido do cliente, inicie e conclua, ou marque que ele não veio. Ao concluir, os insumos do serviço saem do estoque.",
+  subscribers:
+    "Quem tem plano na sua barbearia e a situação de cada um. Use também para registrar quem pagou no balcão.",
+  plans:
+    "As assinaturas mensais que o cliente compra: preço, serviços incluídos e limite de visitas.",
+  services:
+    "O que a barbearia oferece, com preço e duração. A duração define os horários livres da agenda.",
+  professionals:
+    "Sua equipe de atendimento: quais serviços cada um faz, a jornada e as folgas.",
+  sales:
+    "Registre o que foi vendido no balcão, como bebidas e pomadas. O estoque baixa sozinho.",
+  products:
+    "Produtos à venda e insumos usados no atendimento: saldo, entradas e aviso de reposição.",
+  team: "Quem entra no painel e o que cada pessoa pode ver: gerente, recepção ou barbeiro.",
+  finance:
+    "Quanto entrou no período, por forma de pagamento, por dia e por cliente.",
+  settings:
+    "Dados e localização da barbearia e a conta que recebe os pagamentos dos clientes.",
+  billing:
+    "O que a barbearia paga para usar a plataforma e o histórico dos pagamentos.",
+};
 
 type Props = {
   barbershop: { id: string; name: string };
@@ -209,7 +236,13 @@ export function DashboardShell({
             <p className="text-xs font-bold tracking-[0.2em] text-[#d4d4d8] uppercase">
               {ROLE_LABEL[mainRole]}
             </p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight">{title}</h1>
+            <div className="mt-2 flex items-center gap-3">
+              <h1 className="text-3xl font-black tracking-tight">{title}</h1>
+              <HelpTip
+                title={NAV.find((item) => item.key === active)!.label}
+                text={HELP[active]}
+              />
+            </div>
             {description && (
               <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-400">
                 {description}
