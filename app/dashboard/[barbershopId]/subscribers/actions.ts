@@ -84,3 +84,18 @@ export async function toggleExtraBooking(barbershopId: string, form: FormData) {
     return "Liberado: o cliente pode marcar um atendimento a mais.";
   });
 }
+
+/** Só o proprietário perdoa as faltas e desbloqueia o cliente. */
+export async function forgiveNoShows(barbershopId: string, form: FormData) {
+  await runAction(`/dashboard/${barbershopId}/subscribers`, async () => {
+    await assertBarbershopRole(barbershopId, OWNER_ONLY);
+    const userId = text(form, "userId", 60);
+    const subscriber = await db.consumerSubscription.findFirst({
+      where: { barbershopId, userId },
+      select: { id: true },
+    });
+    if (!subscriber) throw new Error("Cliente não encontrado.");
+    await db.noShowReset.create({ data: { barbershopId, userId } });
+    return "Cliente desbloqueado.";
+  });
+}

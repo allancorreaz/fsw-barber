@@ -2,7 +2,14 @@ import {
   ACTIVE_BOOKING_MESSAGE,
   OPEN_BOOKING_TOLERANCE_MS,
   slotsFromWindows,
+  NO_SHOW_MESSAGE,
+  canChange,
+  respectsNotice,
 } from "@/app/_lib/booking-rules";
+import {
+  blockedByNoShow,
+  expireStaleRequests,
+} from "@/app/_lib/booking-policy";
 import { localDateKey } from "@/app/_lib/format";
 import { readJson } from "@/app/_lib/body";
 import { NextResponse } from "next/server";
@@ -19,6 +26,7 @@ type BookingPayload = {
   serviceId?: unknown;
   professionalId?: unknown;
   dateTime?: unknown;
+  rescheduleId?: unknown;
 };
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const dateTimePattern = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/;
@@ -51,6 +59,14 @@ function formatTime(date: Date) {
     hourCycle: "h23",
   }).format(date);
 }
+const changeable = (id: string, userId: string, serviceId: string) => ({
+  id,
+  userId,
+  serviceId,
+  status: {
+    in: ["REQUESTED", "CONFIRMED"] as Array<"REQUESTED" | "CONFIRMED">,
+  },
+});
 const openBookingsOf = (userId: string, barbershopId: string) => ({
   userId,
   barbershopId,
@@ -74,6 +90,10 @@ export async function GET(request: Request) {
     "",
   );
   const date = url.searchParams.get("date") ?? "";
+  const rescheduleId = (url.searchParams.get("remarcar") ?? "").replaceAll(
+    "\u0000",
+    "",
+  );
   if (!serviceId || (date && !isValidDate(date)))
     return NextResponse.json(
       { error: "Informe um serviço e uma data válidos." },
@@ -103,6 +123,19 @@ export async function GET(request: Request) {
         { status: 403 },
       );
 
+    await expireStaleRequests(service.barbershopId);
+    const shop = await db.barbershop.findUniqueOrThrow({
+      where: { id: service.barbershopId },
+      select: { minNoticeMinutes: true, noShowLimit: true },
+    });
+    // Ninguém marca depois do vencimento do plano.
+    const lastDay = localDateKey(subscription.currentPeriodEnd!);
+    const rescheduling = rescheduleId
+      ? await db.booking.findFirst({
+          where: changeable(rescheduleId, user.id, serviceId),
+          select: { id: true },
+        })
+      : null;
     const offersService = {
       barbershopId: service.barbershopId,
       active: true,
@@ -110,10 +143,10 @@ export async function GET(request: Request) {
     };
     // Sem data: devolve só os dias que o barbeiro já abriu.
     if (!date) {
-      const [open, activeBookings, passes] = await Promise.all([
+      const [open, activeBookings, passes, missed] = await Promise.all([
         db.agendaRelease.findMany({
           where: {
-            day: { gte: localDateKey() },
+            day: { gte: localDateKey(), lte: lastDay },
             professional: offersService,
           },
           select: { day: true },
@@ -131,12 +164,17 @@ export async function GET(request: Request) {
             usedAt: null,
           },
         }),
+        blockedByNoShow(user.id, service.barbershopId, shop.noShowLimit),
       ]);
       return NextResponse.json(
         {
           days: open.map((item) => item.day),
-          blocked:
-            activeBookings > 0 && passes === 0 ? ACTIVE_BOOKING_MESSAGE : null,
+          blocked: missed
+            ? NO_SHOW_MESSAGE
+            : !rescheduling && activeBookings > 0 && passes === 0
+              ? ACTIVE_BOOKING_MESSAGE
+              : null,
+          planUntil: lastDay,
         },
         { headers: { "Cache-Control": "no-store" } },
       );
@@ -145,12 +183,13 @@ export async function GET(request: Request) {
     const professionals = await db.professional.findMany({
       where: offersService,
       include: {
-        releases: { where: { day: date } },
+        releases: { where: { day: date <= lastDay ? date : "" } },
         timeOff: { where: { startsAt: { lt: end }, endsAt: { gt: start } } },
         bookings: {
           where: {
             date: { gte: start, lt: end },
             status: { in: [...ACTIVE_BOOKING_STATUSES] },
+            ...(rescheduling ? { id: { not: rescheduling.id } } : {}),
           },
           include: { service: { select: { durationMinutes: true } } },
         },
@@ -168,7 +207,8 @@ export async function GET(request: Request) {
         const slotEnd = new Date(
           slotStart.getTime() + service.durationMinutes * 60_000,
         );
-        if (slotStart <= now) return false;
+        if (!respectsNotice(slotStart, now, shop.minNoticeMinutes))
+          return false;
         if (
           professional.timeOff.some((period) =>
             overlaps(slotStart, slotEnd, period.startsAt, period.endsAt),
@@ -225,6 +265,10 @@ export async function POST(request: Request) {
   const professionalId =
     typeof payload.professionalId === "string" ? payload.professionalId : "";
   const dateTime = typeof payload.dateTime === "string" ? payload.dateTime : "";
+  const rescheduleId =
+    typeof payload.rescheduleId === "string"
+      ? payload.rescheduleId.replaceAll("\u0000", "")
+      : "";
   if (!serviceId || !professionalId)
     return NextResponse.json(
       { error: "Selecione um serviço e profissional válidos." },
@@ -271,6 +315,33 @@ export async function POST(request: Request) {
           transaction,
         );
         if (!subscription) return { error: "SUBSCRIPTION_REQUIRED" as const };
+        await expireStaleRequests(service.barbershopId, transaction);
+        const shop = await transaction.barbershop.findUniqueOrThrow({
+          where: { id: service.barbershopId },
+          select: { minNoticeMinutes: true, noShowLimit: true },
+        });
+        if (
+          await blockedByNoShow(
+            user.id,
+            service.barbershopId,
+            shop.noShowLimit,
+            transaction,
+          )
+        )
+          return { error: "NO_SHOW_BLOCKED" as const };
+        if (
+          dateTime.slice(0, 10) > localDateKey(subscription.currentPeriodEnd!)
+        )
+          return { error: "PLAN_EXPIRES" as const };
+        if (!respectsNotice(bookingDate, new Date(), shop.minNoticeMinutes))
+          return { error: "TOO_SOON" as const };
+        const current = rescheduleId
+          ? await transaction.booking.findFirst({
+              where: changeable(rescheduleId, user.id, serviceId),
+            })
+          : null;
+        if (rescheduleId && (!current || !canChange(current.date, new Date())))
+          return { error: "CANNOT_RESCHEDULE" as const };
         const coverage = await planCoverage(
           transaction,
           subscription,
@@ -319,6 +390,7 @@ export async function POST(request: Request) {
               lt: bookingEnd,
             },
             status: { in: [...ACTIVE_BOOKING_STATUSES] },
+            ...(current ? { id: { not: current.id } } : {}),
           },
           select: {
             id: true,
@@ -336,6 +408,22 @@ export async function POST(request: Request) {
           return overlaps(bookingDate, bookingEnd, existing.date, existingEnd);
         });
         if (conflict) return { error: "SLOT_TAKEN" as const };
+
+        const booked = {
+          id: true,
+          date: true,
+          coveredByPlan: true,
+          priceAtBooking: true,
+        };
+        // Remarcação troca o horário do mesmo pedido e volta a aguardar confirmação.
+        if (current) {
+          const moved = await transaction.booking.update({
+            where: { id: current.id },
+            data: { date: bookingDate, professionalId, status: "REQUESTED" },
+            select: booked,
+          });
+          return { booking: moved, moved: true };
+        }
 
         // Um agendamento em aberto por cliente; outro só com a liberação do dono.
         const activeBookings = await transaction.booking.count({
@@ -369,14 +457,16 @@ export async function POST(request: Request) {
             priceAtBooking: service.price,
             durationMinutes: service.durationMinutes,
           },
-          select: {
-            id: true,
-            date: true,
-            coveredByPlan: true,
-            priceAtBooking: true,
+          select: booked,
+        });
+        await transaction.waitlistEntry.deleteMany({
+          where: {
+            userId: user.id,
+            barbershopId: service.barbershopId,
+            day: dateTime.slice(0, 10),
           },
         });
-        return { booking: created };
+        return { booking: created, moved: false };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
@@ -390,6 +480,13 @@ export async function POST(request: Request) {
         ],
         NOT_RELEASED: [400, "Esse horário não foi liberado pelo barbeiro."],
         ACTIVE_BOOKING: [409, ACTIVE_BOOKING_MESSAGE],
+        NO_SHOW_BLOCKED: [403, NO_SHOW_MESSAGE],
+        PLAN_EXPIRES: [400, "Seu plano vence antes dessa data."],
+        TOO_SOON: [400, "Esse horário está muito em cima. Escolha outro."],
+        CANNOT_RESCHEDULE: [
+          409,
+          "Este agendamento não pode mais ser remarcado. Fale com a barbearia.",
+        ],
         TIME_OFF: [409, "O profissional não está disponível nesse período."],
         SLOT_TAKEN: [409, "Esse horário já foi ocupado. Escolha outro."],
         SUBSCRIPTION_REQUIRED: [
@@ -413,6 +510,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: message }, { status });
     }
     const created = booking.booking;
+    if (booking.moved)
+      return NextResponse.json(
+        {
+          message: "Agendamento remarcado! Aguarde a confirmação.",
+          bookingId: created.id,
+          amountDue: 0,
+        },
+        { status: 201 },
+      );
     const amountDue = created.coveredByPlan
       ? 0
       : Number(created.priceAtBooking ?? 0);

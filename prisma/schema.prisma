@@ -72,6 +72,8 @@ model User {
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
   extraPasses   ExtraBookingPass[]
+  noShowResets  NoShowReset[]
+  waitlist      WaitlistEntry[]
 }
 
 model Account {
@@ -140,6 +142,11 @@ model Barbershop {
   mercadoPagoAccount MercadoPagoAccount?
   paymentAccount     PaymentAccount?
   extraPasses ExtraBookingPass[]
+  minNoticeMinutes   Int             @default(60)
+  noShowLimit        Int             @default(2)
+  requestExpiryHours Int             @default(24)
+  noShowResets       NoShowReset[]
+  waitlist           WaitlistEntry[]
 }
 
 // Conta de um gateway conectada por chave de API (ex.: Asaas). A chave fica cifrada;
@@ -558,4 +565,28 @@ model ExtraBookingPass {
   user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([barbershopId, userId, usedAt])
+}
+
+/// O proprietário perdoou as faltas do cliente: só contam as posteriores.
+model NoShowReset {
+  id           String     @id @default(uuid())
+  barbershopId String
+  userId       String
+  createdAt    DateTime   @default(now())
+  barbershop   Barbershop @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([barbershopId, userId])
+}
+
+model WaitlistEntry {
+  id           String     @id @default(uuid())
+  barbershopId String
+  userId       String
+  day          String
+  createdAt    DateTime   @default(now())
+  barbershop   Barbershop @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([barbershopId, userId, day])
 }

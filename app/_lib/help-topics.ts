@@ -34,6 +34,8 @@ export const HELP_TOPICS = [
     steps: [
       "Em Abrir agenda para clientes, escolha os dias e horários. O cliente só vê o que você abrir.",
       "Fechar um horário não cancela o que já foi marcado.",
+      "Pedido sem confirmação no prazo é cancelado sozinho. Em Configurações o proprietário muda esse prazo, a antecedência mínima e o limite de faltas.",
+      "Sem vaga, o cliente entra na lista de espera. Ela aparece na Agenda e o aviso é feito por você.",
       "O pedido do cliente chega como solicitado. Toque em Confirmar.",
       "Use Iniciar quando o atendimento começar e Concluir ao terminar.",
       "Se o cliente faltar, marque Não veio.",
@@ -159,6 +161,7 @@ export const HELP_TOPICS = [
       "Crie sua conta, escolha a barbearia e assine um plano.",
       "Escolha serviço, dia, profissional e horário. Só aparecem os dias que o barbeiro abriu.",
       "Você pode ter um agendamento em aberto por vez. Para outro, peça a liberação ao barbeiro.",
+      "Em Minha conta dá para remarcar ou cancelar até 2 horas antes. Só é possível marcar dentro da validade do plano.",
       "Para cancelar online, faça isso até 2 horas antes.",
     ],
   },

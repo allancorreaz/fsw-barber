@@ -4,6 +4,20 @@ export const SLOT_STEP_MINUTES = 15;
 /** Um atendimento continua "em aberto" até este tempo depois do horário marcado. */
 export const OPEN_BOOKING_TOLERANCE_MS = 2 * 60 * 60 * 1000;
 
+/** Prazo mínimo para o cliente cancelar ou remarcar sozinho. */
+export const CHANGE_MIN_HOURS = 2;
+
+export function respectsNotice(start: Date, now: Date, minutes: number) {
+  return start.getTime() > now.getTime() + minutes * 60_000;
+}
+
+export function canChange(start: Date, now: Date) {
+  return start.getTime() - now.getTime() >= CHANGE_MIN_HOURS * 3600_000;
+}
+
+export const NO_SHOW_MESSAGE =
+  "Novos agendamentos estão bloqueados por faltas anteriores. Fale com a barbearia para liberar.";
+
 export type Window = { startTime: string; endTime: string };
 
 export function toMinutes(value: string) {

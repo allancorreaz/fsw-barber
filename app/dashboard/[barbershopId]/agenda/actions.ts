@@ -1,7 +1,7 @@
 "use server";
 
 import type { BookingStatus } from "@prisma/client";
-import { ALL_STAFF, assertBarbershopRole } from "@/app/_lib/access";
+import { ALL_STAFF, FRONT_DESK, assertBarbershopRole } from "@/app/_lib/access";
 import { runAction, text } from "@/app/_lib/actions";
 import { consumeSupplies } from "@/app/_lib/inventory";
 import { localDateKey } from "@/app/_lib/format";
@@ -242,5 +242,13 @@ export async function closeAgenda(barbershopId: string, releaseId: string) {
     await agendaProfessional(barbershopId, release.professionalId);
     await db.agendaRelease.delete({ where: { id: release.id } });
     return "Horário fechado. Agendamentos já marcados continuam valendo.";
+  });
+}
+
+export async function removeFromWaitlist(barbershopId: string, id: string) {
+  await runAction(`/dashboard/${barbershopId}/agenda`, async () => {
+    await assertBarbershopRole(barbershopId, FRONT_DESK);
+    await db.waitlistEntry.deleteMany({ where: { id, barbershopId } });
+    return "Removido da lista de espera.";
   });
 }
