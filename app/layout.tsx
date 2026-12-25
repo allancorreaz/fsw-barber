@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/sora";
+import { SiteCredit } from "./_components/site-credit";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,7 +20,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className="dark">
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteCredit />
+      </body>
     </html>
   );
 }

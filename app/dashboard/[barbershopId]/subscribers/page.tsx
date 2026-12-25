@@ -131,7 +131,7 @@ export default async function SubscribersPage({ params, searchParams }: Props) {
           <a
             key={item.key}
             href={`?status=${item.key}`}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${item.key === filter.key ? "bg-[#c8f169] text-black" : "border border-white/10 text-neutral-400"}`}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${item.key === filter.key ? "bg-[#00d6ca] text-black" : "border border-white/10 text-neutral-400"}`}
           >
             {item.label}
           </a>
