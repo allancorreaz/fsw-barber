@@ -7,7 +7,7 @@ export default function NotFound() {
         <h1 className="text-2xl font-black">Página não encontrada</h1>
         <Link
           href="/"
-          className="mt-6 inline-block text-sm font-bold text-[#c8f169]"
+          className="mt-6 inline-block text-sm font-bold text-[#00d6ca]"
         >
           Voltar ao início
         </Link>

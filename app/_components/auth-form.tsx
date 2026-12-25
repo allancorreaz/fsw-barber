@@ -50,7 +50,7 @@ export function AuthForm({
             minLength={2}
             maxLength={100}
             autoComplete="name"
-            className="mt-2 w-full rounded-xl bg-[#171717] p-3"
+            className="mt-2 w-full rounded-xl bg-[#141d25] p-3"
           />
         </label>
       )}
@@ -61,7 +61,7 @@ export function AuthForm({
           type="email"
           required
           autoComplete="email"
-          className="mt-2 w-full rounded-xl bg-[#171717] p-3"
+          className="mt-2 w-full rounded-xl bg-[#141d25] p-3"
         />
       </label>
       <label className="block text-sm">
@@ -75,7 +75,7 @@ export function AuthForm({
           autoComplete={
             mode === "register" ? "new-password" : "current-password"
           }
-          className="mt-2 w-full rounded-xl bg-[#171717] p-3"
+          className="mt-2 w-full rounded-xl bg-[#141d25] p-3"
         />
       </label>
       {mode === "register" && (
