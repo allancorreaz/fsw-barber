@@ -4,6 +4,7 @@ import type { BookingStatus } from "@prisma/client";
 import { ALL_STAFF, assertBarbershopRole } from "@/app/_lib/access";
 import { runAction, text } from "@/app/_lib/actions";
 import { consumeSupplies } from "@/app/_lib/inventory";
+import { localDateKey } from "@/app/_lib/format";
 import { db } from "@/app/_lib/prisma";
 
 const TRANSITIONS: Record<
@@ -141,5 +142,105 @@ export async function markServicePaid(
         },
       });
     return "Pagamento registrado.";
+  });
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+const MAX_DAYS_PER_OPENING = 60;
+
+/** O barbeiro abre a própria agenda; proprietário e gerente abrem a de qualquer um. */
+async function agendaProfessional(barbershopId: string, id: string) {
+  const { user } = await assertBarbershopRole(barbershopId, ALL_STAFF);
+  const professional = await db.professional.findFirst({
+    where: { id, barbershopId },
+    include: { workingHours: { where: { active: true } } },
+  });
+  if (!professional) throw new Error("Profissional não encontrado.");
+  const manages = user.memberships.some(
+    (item) =>
+      item.barbershopId === barbershopId &&
+      (item.role === "OWNER" || item.role === "MANAGER"),
+  );
+  if (!manages && professional.userId !== user.id)
+    throw new Error("Você só pode abrir ou fechar a sua própria agenda.");
+  return professional;
+}
+
+export async function openAgenda(barbershopId: string, form: FormData) {
+  await runAction(`/dashboard/${barbershopId}/agenda`, async () => {
+    const professional = await agendaProfessional(
+      barbershopId,
+      text(form, "professionalId", 60),
+    );
+    const from = text(form, "from", 10);
+    const to = text(form, "to", 10) || from;
+    const start = text(form, "start", 5);
+    const end = text(form, "end", 5);
+    if (!DAY.test(from) || !DAY.test(to) || from < localDateKey() || to < from)
+      throw new Error("Informe um período válido, de hoje em diante.");
+    if ((start || end) && !(TIME.test(start) && TIME.test(end) && start < end))
+      throw new Error("Informe o início e o fim, ou deixe os dois em branco.");
+
+    const rows: Array<{
+      professionalId: string;
+      day: string;
+      startTime: string;
+      endTime: string;
+    }> = [];
+    const first = Date.parse(`${from}T12:00:00Z`);
+    const last = Date.parse(`${to}T12:00:00Z`);
+    if (Number.isNaN(first) || Number.isNaN(last))
+      throw new Error("Data inválida.");
+    if ((last - first) / 86_400_000 >= MAX_DAYS_PER_OPENING)
+      throw new Error(`Abra no máximo ${MAX_DAYS_PER_OPENING} dias por vez.`);
+    for (let at = first; at <= last; at += 86_400_000) {
+      const date = new Date(at);
+      const day = date.toISOString().slice(0, 10);
+      const windows = start
+        ? [{ startTime: start, endTime: end }]
+        : professional.workingHours.filter(
+            (hours) => hours.weekDay === date.getUTCDay(),
+          );
+      for (const { startTime, endTime } of windows)
+        rows.push({
+          professionalId: professional.id,
+          day,
+          startTime,
+          endTime,
+        });
+    }
+    if (rows.length === 0)
+      throw new Error(
+        "Não há jornada nesses dias. Informe o início e o fim do horário.",
+      );
+    await db.$transaction(
+      rows.map((row) =>
+        db.agendaRelease.upsert({
+          where: {
+            professionalId_day_startTime: {
+              professionalId: row.professionalId,
+              day: row.day,
+              startTime: row.startTime,
+            },
+          },
+          create: row,
+          update: { endTime: row.endTime },
+        }),
+      ),
+    );
+    return "Agenda aberta. Os clientes já veem esses horários.";
+  });
+}
+
+export async function closeAgenda(barbershopId: string, releaseId: string) {
+  await runAction(`/dashboard/${barbershopId}/agenda`, async () => {
+    const release = await db.agendaRelease.findFirst({
+      where: { id: releaseId, professional: { barbershopId } },
+    });
+    if (!release) throw new Error("Horário não encontrado.");
+    await agendaProfessional(barbershopId, release.professionalId);
+    await db.agendaRelease.delete({ where: { id: release.id } });
+    return "Horário fechado. Agendamentos já marcados continuam valendo.";
   });
 }

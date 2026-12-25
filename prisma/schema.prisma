@@ -71,6 +71,7 @@ model User {
   reviews  Review[]
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
+  extraPasses   ExtraBookingPass[]
 }
 
 model Account {
@@ -138,6 +139,7 @@ model Barbershop {
   sales Sale[]
   mercadoPagoAccount MercadoPagoAccount?
   paymentAccount     PaymentAccount?
+  extraPasses ExtraBookingPass[]
 }
 
 // Conta de um gateway conectada por chave de API (ex.: Asaas). A chave fica cifrada;
@@ -220,6 +222,7 @@ model Professional {
   services     ProfessionalService[]
   workingHours ProfessionalWorkingHour[]
   timeOff      ProfessionalTimeOff[]
+  releases     AgendaRelease[]
   bookings     Booking[]
 
   @@index([barbershopId, active])
@@ -529,4 +532,30 @@ model SaleItem {
 model ApiUsage {
   key   String @id
   count Int    @default(0)
+}
+
+/// Horários que o barbeiro abriu para os clientes. Sem liberação, não há horário.
+model AgendaRelease {
+  id             String       @id @default(uuid())
+  professionalId String
+  day            String
+  startTime      String
+  endTime        String
+  createdAt      DateTime     @default(now())
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@unique([professionalId, day, startTime])
+}
+
+/// Permissão do proprietário para um cliente marcar um atendimento a mais (uso único).
+model ExtraBookingPass {
+  id           String     @id @default(uuid())
+  barbershopId String
+  userId       String
+  usedAt       DateTime?
+  createdAt    DateTime   @default(now())
+  barbershop   Barbershop @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([barbershopId, userId, usedAt])
 }

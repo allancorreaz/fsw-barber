@@ -31,7 +31,7 @@ const STEPS = [
   },
   {
     title: "5. No dia a dia",
-    text: "Na Agenda você confirma e conclui os atendimentos. Estoque e Vendas controlam insumos e produtos. O Financeiro mostra quanto entrou.",
+    text: "Na Agenda você abre os horários para os clientes, confirma e conclui. Estoque e Vendas controlam insumos e produtos. O Financeiro mostra quanto entrou.",
     path: "/agenda",
   },
 ];

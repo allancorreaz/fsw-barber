@@ -14,7 +14,8 @@ const sections: Array<{ title: string; items: string[] }> = [
     items: [
       "Encontra barbearias perto de onde está.",
       "Assina um plano mensal da barbearia escolhida.",
-      "Escolhe serviço, profissional e horário livre.",
+      "Vê somente os dias e horários que o barbeiro abriu.",
+      "Mantém um agendamento em aberto por vez.",
       "Acompanha os agendamentos e pode cancelar online até 2 horas antes.",
     ],
   },
