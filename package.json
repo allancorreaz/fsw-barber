@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "prepare": "husky",
-    "test:billing": "node --conditions=react-server --import tsx --test scripts/billing.test.ts"
+    "test:billing": "node --conditions=react-server --import tsx --test scripts/billing.test.ts",
+    "test:security": "node --import tsx --test tests/security.test.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
