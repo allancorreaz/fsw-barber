@@ -6,6 +6,7 @@ import {
   loadOsmPlaces,
   type MapPlace,
 } from "@/app/_lib/places";
+import { reserveGoogleSearch } from "@/app/_lib/places-quota";
 import { db } from "@/app/_lib/prisma";
 
 export const maxDuration = 60;
@@ -162,6 +163,18 @@ export async function GET(request: Request) {
     return Response.json(
       { error: "Informe coordenadas válidas para localizar as barbearias." },
       { status: 400 },
+    );
+  }
+
+  // Trava de custo: esgotado o mês, ninguém faz busca por proximidade (com ou sem conta).
+  // Se o contador falhar, a rota dá erro e o Google não é chamado.
+  if (isGooglePlacesEnabled() && !(await reserveGoogleSearch())) {
+    return Response.json(
+      {
+        error:
+          "A busca por localização atingiu o limite deste mês. Procure a barbearia pelo nome.",
+      },
+      { status: 429 },
     );
   }
 
