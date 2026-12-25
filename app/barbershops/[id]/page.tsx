@@ -23,13 +23,22 @@ import {
   planCoverage,
 } from "@/app/_lib/billing";
 import { syncConsumerSubscription } from "@/app/_lib/checkout";
-import { SUBSCRIPTION_STATUS_LABEL, brl, formatDate } from "@/app/_lib/format";
+import {
+  SUBSCRIPTION_STATUS_LABEL,
+  brl,
+  formatDate,
+  formatDateTime,
+} from "@/app/_lib/format";
 import { db } from "@/app/_lib/prisma";
 import { subscribeToPlan } from "./actions";
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ assinatura?: string; error?: string }>;
+  searchParams: Promise<{
+    assinatura?: string;
+    error?: string;
+    remarcar?: string;
+  }>;
 };
 
 export default async function BarbershopDetailsPage({
@@ -137,6 +146,19 @@ export default async function BarbershopDetailsPage({
   const includedIds = new Set(
     subscription?.plan.services.map((service) => service.serviceId) ?? [],
   );
+
+  const moving =
+    user && query.remarcar
+      ? await db.booking.findFirst({
+          where: {
+            id: query.remarcar,
+            userId: user.id,
+            barbershopId: id,
+            status: { in: ["REQUESTED", "CONFIRMED"] },
+          },
+          include: { service: { select: { name: true } } },
+        })
+      : null;
 
   return (
     <main className="min-h-screen">
@@ -434,16 +456,29 @@ export default async function BarbershopDetailsPage({
                       Serviços fora do plano são cobrados à parte.
                     </p>
                   </div>
+                  {moving && (
+                    <p className="mb-4 rounded-xl border border-amber-300/25 bg-amber-300/[0.08] p-3 text-sm text-amber-100">
+                      Remarcando {moving.service.name} de{" "}
+                      {formatDateTime(moving.date)}. Escolha o novo dia e
+                      horário.
+                    </p>
+                  )}
                   <BookingForm
+                    key={moving?.id ?? "novo"}
+                    rescheduleId={moving?.id}
                     canPayOnline={canPayOnline}
                     needsDocument={needsDocument}
-                    services={barbershop.services.map((service) => ({
-                      id: service.id,
-                      name: includedIds.has(service.id)
-                        ? `${service.name} (plano)`
-                        : service.name,
-                      price: Number(service.price),
-                    }))}
+                    services={barbershop.services
+                      .filter(
+                        (service) => !moving || service.id === moving.serviceId,
+                      )
+                      .map((service) => ({
+                        id: service.id,
+                        name: includedIds.has(service.id)
+                          ? `${service.name} (plano)`
+                          : service.name,
+                        price: Number(service.price),
+                      }))}
                   />
                 </>
               )}

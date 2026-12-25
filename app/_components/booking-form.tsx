@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { WaitlistJoin } from "@/app/_components/waitlist-join";
 import { CalendarDays, CheckCircle2, LoaderCircle } from "lucide-react";
 
 type BookingService = { id: string; name: string; price: number };
@@ -13,12 +14,14 @@ type BookingFormProps = {
   services: BookingService[];
   canPayOnline?: boolean;
   needsDocument?: boolean;
+  rescheduleId?: string;
 };
 
 export function BookingForm({
   services,
   canPayOnline = false,
   needsDocument = false,
+  rescheduleId,
 }: BookingFormProps) {
   const [payerDocument, setPayerDocument] = useState("");
   const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
@@ -50,11 +53,15 @@ export function BookingForm({
     [selectedProfessional],
   );
 
+  const extra = rescheduleId
+    ? `&remarcar=${encodeURIComponent(rescheduleId)}`
+    : "";
+
   // Só os dias que o barbeiro abriu.
   useEffect(() => {
     if (!serviceId) return;
     let active = true;
-    fetch(`/api/bookings?serviceId=${encodeURIComponent(serviceId)}`, {
+    fetch(`/api/bookings?serviceId=${encodeURIComponent(serviceId)}${extra}`, {
       cache: "no-store",
     })
       .then(async (response) => {
@@ -74,14 +81,14 @@ export function BookingForm({
     return () => {
       active = false;
     };
-  }, [serviceId, reload]);
+  }, [serviceId, reload, extra]);
 
   useEffect(() => {
     if (!date || !serviceId) return;
     let active = true;
     // O estado "loading" e a limpeza do erro são feitos nos handlers de mudança de serviço/data.
     fetch(
-      `/api/bookings?serviceId=${encodeURIComponent(serviceId)}&date=${encodeURIComponent(date)}`,
+      `/api/bookings?serviceId=${encodeURIComponent(serviceId)}&date=${encodeURIComponent(date)}${extra}`,
       { cache: "no-store" },
     )
       .then(async (response) => {
@@ -109,7 +116,7 @@ export function BookingForm({
     return () => {
       active = false;
     };
-  }, [date, serviceId]);
+  }, [date, serviceId, extra]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -131,6 +138,7 @@ export function BookingForm({
           serviceId,
           professionalId,
           dateTime: `${date}T${time}`,
+          rescheduleId,
         }),
       });
       const result = (await response.json()) as {
@@ -235,6 +243,8 @@ export function BookingForm({
           {blocked}
         </p>
       )}
+
+      <WaitlistJoin serviceId={serviceId} />
 
       <label className="block space-y-2 text-sm">
         <span className="font-semibold text-neutral-200">Data</span>

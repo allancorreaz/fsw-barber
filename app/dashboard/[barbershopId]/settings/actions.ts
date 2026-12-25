@@ -170,3 +170,24 @@ export async function disconnectPaymentAccount(barbershopId: string) {
     return `${getPaymentProvider().displayName} desconectado. Novas assinaturas e pagamentos online ficam indisponíveis até conectar de novo.`;
   });
 }
+
+export async function saveBookingRules(barbershopId: string, form: FormData) {
+  await runAction(`/dashboard/${barbershopId}/settings`, async () => {
+    await assertBarbershopRole(barbershopId, OWNER_ONLY);
+    const number = (name: string, max: number) => {
+      const value = Number(text(form, name, 6));
+      if (!Number.isInteger(value) || value < 0 || value > max)
+        throw new Error("Informe números válidos nas regras.");
+      return value;
+    };
+    await db.barbershop.update({
+      where: { id: barbershopId },
+      data: {
+        minNoticeMinutes: number("minNoticeMinutes", 1440),
+        noShowLimit: number("noShowLimit", 20),
+        requestExpiryHours: number("requestExpiryHours", 168),
+      },
+    });
+    return "Regras salvas.";
+  });
+}

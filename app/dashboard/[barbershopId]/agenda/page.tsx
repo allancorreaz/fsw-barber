@@ -17,6 +17,8 @@ import {
   startOfLocalDay,
 } from "@/app/_lib/format";
 import { db } from "@/app/_lib/prisma";
+import { expireStaleRequests } from "@/app/_lib/booking-policy";
+import { Waitlist } from "@/app/_components/waitlist";
 import { markServicePaid, updateBookingStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +52,7 @@ export default async function AgendaPage({ params, searchParams }: Props) {
     ? null
     : await professionalForUser(barbershopId, ctx.user.id);
 
+  await expireStaleRequests(barbershopId);
   const date =
     query.date && /^\d{4}-\d{2}-\d{2}$/.test(query.date)
       ? query.date
@@ -150,6 +153,7 @@ export default async function AgendaPage({ params, searchParams }: Props) {
     >
       <Flash ok={query.ok} error={query.error} />
       <AgendaReleases barbershopId={barbershopId} professionals={canOpen} />
+      {isFrontDesk && <Waitlist barbershopId={barbershopId} />}
 
       <form className="mb-6 flex flex-wrap items-end gap-3" action={base}>
         <label className="text-xs text-neutral-400">

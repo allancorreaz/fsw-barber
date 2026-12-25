@@ -229,6 +229,14 @@ export default async function AccountPage({ searchParams }: Props) {
                       </form>
                     )}
                     {["REQUESTED", "CONFIRMED"].includes(booking.status) && (
+                      <Link
+                        href={`/barbershops/${booking.barbershop.id}?remarcar=${booking.id}`}
+                        className="rounded-lg border border-white/10 px-3 py-2 text-xs text-neutral-300 hover:text-white"
+                      >
+                        Remarcar
+                      </Link>
+                    )}
+                    {["REQUESTED", "CONFIRMED"].includes(booking.status) && (
                       <form action={cancelMyBooking}>
                         <input
                           type="hidden"
