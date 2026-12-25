@@ -138,7 +138,7 @@ export default async function BarbershopDashboardPage({ params }: Props) {
           <Link
             key={card.label}
             href={card.href}
-            className="surface rounded-2xl p-5 transition hover:border-[#c8f169]/40"
+            className="surface rounded-2xl p-5 transition hover:border-[#00d6ca]/40"
           >
             <p className="text-sm text-neutral-400">{card.label}</p>
             <p className="mt-3 text-3xl font-black tabular-nums">
@@ -163,7 +163,7 @@ export default async function BarbershopDashboardPage({ params }: Props) {
           </p>
           <Link
             href={`${base}/professionals/${ownProfessional.id}/schedule`}
-            className="mt-4 inline-block text-sm font-bold text-[#c8f169]"
+            className="mt-4 inline-block text-sm font-bold text-[#00d6ca]"
           >
             Editar minha jornada →
           </Link>
@@ -186,7 +186,7 @@ export default async function BarbershopDashboardPage({ params }: Props) {
                   {item.done ? (
                     <CheckCircle2
                       size={18}
-                      className="shrink-0 text-[#c8f169]"
+                      className="shrink-0 text-[#00d6ca]"
                     />
                   ) : (
                     <Circle size={18} className="shrink-0 text-neutral-600" />
@@ -208,7 +208,7 @@ export default async function BarbershopDashboardPage({ params }: Props) {
             Link público da barbearia:{" "}
             <Link
               href={`/barbershops/${barbershopId}`}
-              className="text-[#c8f169] hover:underline"
+              className="text-[#00d6ca] hover:underline"
             >
               /barbershops/{barbershopId}
             </Link>

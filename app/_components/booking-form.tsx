@@ -184,7 +184,7 @@ export function BookingForm({
             setProfessionals([]);
             setAvailabilityState(date ? "loading" : "idle");
           }}
-          className="w-full rounded-xl border border-white/10 bg-[#171717] px-3 py-3 text-white outline-none focus:border-[#c8f169]"
+          className="w-full rounded-xl border border-white/10 bg-[#141d25] px-3 py-3 text-white outline-none focus:border-[#00d6ca]"
           required
         >
           {services.map((service) => (
@@ -213,7 +213,7 @@ export function BookingForm({
             setProfessionals([]);
             setAvailabilityState(event.target.value ? "loading" : "idle");
           }}
-          className="w-full rounded-xl border border-white/10 bg-[#171717] px-3 py-3 text-white outline-none focus:border-[#c8f169]"
+          className="w-full rounded-xl border border-white/10 bg-[#141d25] px-3 py-3 text-white outline-none focus:border-[#00d6ca]"
           required
         />
       </label>
@@ -242,7 +242,7 @@ export function BookingForm({
                 setProfessionalId(event.target.value);
                 setTime("");
               }}
-              className="w-full rounded-xl border border-white/10 bg-[#171717] px-3 py-3 text-white outline-none focus:border-[#c8f169]"
+              className="w-full rounded-xl border border-white/10 bg-[#141d25] px-3 py-3 text-white outline-none focus:border-[#00d6ca]"
               required
             >
               <option value="">Selecione um profissional</option>
@@ -271,7 +271,7 @@ export function BookingForm({
           <select
             value={time}
             onChange={(event) => setTime(event.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-[#171717] px-3 py-3 text-white outline-none focus:border-[#c8f169]"
+            className="w-full rounded-xl border border-white/10 bg-[#141d25] px-3 py-3 text-white outline-none focus:border-[#00d6ca]"
             required
           >
             <option value="">Selecione um horário</option>
@@ -300,7 +300,7 @@ export function BookingForm({
       {message && (
         <p
           role="status"
-          className="flex items-start gap-2 rounded-xl border border-[#c8f169]/20 bg-[#c8f169]/10 p-3 text-sm text-[#d8f69c]"
+          className="flex items-start gap-2 rounded-xl border border-[#00d6ca]/20 bg-[#00d6ca]/10 p-3 text-sm text-[#7ff0e8]"
         >
           <CheckCircle2 size={18} className="mt-0.5 shrink-0" /> {message}
         </p>
@@ -327,7 +327,7 @@ export function BookingForm({
                 type="button"
                 onClick={payNow}
                 disabled={paying}
-                className="mt-3 w-full rounded-xl border border-[#c8f169]/40 px-4 py-2.5 text-sm font-bold text-[#d8f69c] hover:bg-[#c8f169]/10 disabled:opacity-60"
+                className="mt-3 w-full rounded-xl border border-[#00d6ca]/40 px-4 py-2.5 text-sm font-bold text-[#7ff0e8] hover:bg-[#00d6ca]/10 disabled:opacity-60"
               >
                 {paying
                   ? "Gerando pagamento..."

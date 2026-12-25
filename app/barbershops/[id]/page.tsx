@@ -81,7 +81,7 @@ export default async function BarbershopDetailsPage({
           </p>
           <Link
             href="/barbershops"
-            className="mt-6 inline-block text-sm font-bold text-[#c8f169]"
+            className="mt-6 inline-block text-sm font-bold text-[#00d6ca]"
           >
             Ver outras barbearias
           </Link>
@@ -155,7 +155,7 @@ export default async function BarbershopDetailsPage({
 
       <section className="container-shell py-8 md:py-12">
         <div
-          className="relative flex min-h-[260px] items-end overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(ellipse_at_75%_20%,rgba(200,241,105,.2),transparent_38%),linear-gradient(135deg,#30352a,#171717_60%,#0c0c0c)] bg-cover bg-center p-7 sm:min-h-[340px] sm:p-10"
+          className="relative flex min-h-[260px] items-end overflow-hidden rounded-[2rem] border border-white/10 bg-[radial-gradient(ellipse_at_75%_20%,rgba(0,214,202,.2),transparent_38%),linear-gradient(135deg,#0f3b3d,#141d25_60%,#101920)] bg-cover bg-center p-7 sm:min-h-[340px] sm:p-10"
           style={
             barbershop.imageUrl
               ? {
@@ -165,7 +165,7 @@ export default async function BarbershopDetailsPage({
           }
         >
           <div className="relative max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.2em] text-[#d8f69c] uppercase">
+            <p className="text-xs font-bold tracking-[0.2em] text-[#7ff0e8] uppercase">
               Barbearia
             </p>
             <h1 className="mt-3 text-4xl font-black tracking-[-0.06em] sm:text-5xl">
@@ -176,7 +176,7 @@ export default async function BarbershopDetailsPage({
             </p>
             {avgRating != null && (
               <p className="mt-2 flex items-center gap-2 text-sm text-white/80">
-                <Star size={16} className="fill-[#c8f169] text-[#c8f169]" />{" "}
+                <Star size={16} className="fill-[#00d6ca] text-[#00d6ca]" />{" "}
                 {avgRating.toFixed(1)} · {barbershop._count.reviews}{" "}
                 {barbershop._count.reviews === 1 ? "avaliação" : "avaliações"}
               </p>
@@ -208,7 +208,7 @@ export default async function BarbershopDetailsPage({
             </div>
 
             <div id="planos" className="scroll-mt-6">
-              <p className="text-xs font-bold tracking-[0.2em] text-[#c8f169] uppercase">
+              <p className="text-xs font-bold tracking-[0.2em] text-[#00d6ca] uppercase">
                 Assinatura
               </p>
               <h2 className="mt-2 text-2xl font-black tracking-tight">
@@ -230,10 +230,10 @@ export default async function BarbershopDetailsPage({
                     return (
                       <article
                         key={plan.id}
-                        className={`surface flex flex-col rounded-2xl p-6 ${current ? "border-[#c8f169]/40" : ""}`}
+                        className={`surface flex flex-col rounded-2xl p-6 ${current ? "border-[#00d6ca]/40" : ""}`}
                       >
                         <h3 className="text-lg font-bold">{plan.name}</h3>
-                        <p className="mt-1 text-3xl font-black text-[#c8f169]">
+                        <p className="mt-1 text-3xl font-black text-[#00d6ca]">
                           {brl(plan.price)}
                           <span className="text-sm font-normal text-neutral-500">
                             /mês
@@ -248,7 +248,7 @@ export default async function BarbershopDetailsPage({
                           <li className="flex gap-2">
                             <CheckCircle2
                               size={16}
-                              className="mt-0.5 shrink-0 text-[#c8f169]"
+                              className="mt-0.5 shrink-0 text-[#00d6ca]"
                             />
                             {plan.bookingsPerCycle
                               ? `${plan.bookingsPerCycle} atendimentos por mês`
@@ -258,7 +258,7 @@ export default async function BarbershopDetailsPage({
                             <li key={item.serviceId} className="flex gap-2">
                               <CheckCircle2
                                 size={16}
-                                className="mt-0.5 shrink-0 text-[#c8f169]"
+                                className="mt-0.5 shrink-0 text-[#00d6ca]"
                               />
                               {item.service.name}
                             </li>
@@ -266,7 +266,7 @@ export default async function BarbershopDetailsPage({
                         </ul>
                         <div className="mt-auto pt-5">
                           {current ? (
-                            <p className="text-sm font-semibold text-[#d8f69c]">
+                            <p className="text-sm font-semibold text-[#7ff0e8]">
                               Seu plano atual
                             </p>
                           ) : subscription &&
@@ -313,7 +313,7 @@ export default async function BarbershopDetailsPage({
                       className="surface flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex items-start gap-4">
-                        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#c8f169]/10 text-[#c8f169]">
+                        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#00d6ca]/10 text-[#00d6ca]">
                           <Scissors size={19} />
                         </span>
                         <div>
@@ -326,7 +326,7 @@ export default async function BarbershopDetailsPage({
                           </p>
                         </div>
                       </div>
-                      <p className="shrink-0 text-right text-lg font-black text-[#c8f169]">
+                      <p className="shrink-0 text-right text-lg font-black text-[#00d6ca]">
                         {includedIds.has(service.id) ? (
                           <span className="text-sm">Incluso no seu plano</span>
                         ) : (
@@ -360,7 +360,7 @@ export default async function BarbershopDetailsPage({
                       className="surface rounded-2xl p-5"
                     >
                       <p
-                        className="flex items-center gap-1 text-[#c8f169]"
+                        className="flex items-center gap-1 text-[#00d6ca]"
                         aria-label={`${review.rating} de 5 estrelas`}
                       >
                         {Array.from({ length: 5 }, (_, index) => (
@@ -393,7 +393,7 @@ export default async function BarbershopDetailsPage({
 
           <aside className="h-fit space-y-4 lg:sticky lg:top-6">
             <div id="agendar" className="surface scroll-mt-6 rounded-2xl p-5">
-              <p className="text-xs font-bold tracking-[0.18em] text-[#c8f169] uppercase">
+              <p className="text-xs font-bold tracking-[0.18em] text-[#00d6ca] uppercase">
                 Reserve seu horário
               </p>
               <h2 className="mt-2 text-xl font-black">Agendar atendimento</h2>
@@ -425,7 +425,7 @@ export default async function BarbershopDetailsPage({
                 </div>
               ) : (
                 <>
-                  <div className="mt-3 mb-5 rounded-xl border border-[#c8f169]/20 bg-[#c8f169]/[0.06] p-3 text-xs text-[#d8f69c]">
+                  <div className="mt-3 mb-5 rounded-xl border border-[#00d6ca]/20 bg-[#00d6ca]/[0.06] p-3 text-xs text-[#7ff0e8]">
                     <p className="font-bold">{subscription.plan.name}</p>
                     <p className="mt-1">
                       {remainingLabel} · válido até{" "}
@@ -453,16 +453,16 @@ export default async function BarbershopDetailsPage({
             <div className="surface rounded-2xl p-5">
               <h2 className="font-bold">Informações</h2>
               <p className="mt-4 flex items-start gap-3 text-sm leading-6 text-neutral-400">
-                <MapPin size={17} className="mt-0.5 shrink-0 text-[#c8f169]" />
+                <MapPin size={17} className="mt-0.5 shrink-0 text-[#00d6ca]" />
                 {barbershop.address}
               </p>
               {barbershop.phones.map((phone) => (
                 <a
                   key={phone}
                   href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-                  className="mt-3 flex items-center gap-3 text-sm text-neutral-400 transition hover:text-[#c8f169]"
+                  className="mt-3 flex items-center gap-3 text-sm text-neutral-400 transition hover:text-[#00d6ca]"
                 >
-                  <Phone size={16} className="text-[#c8f169]" /> {phone}
+                  <Phone size={16} className="text-[#00d6ca]" /> {phone}
                 </a>
               ))}
               <div className="mt-5 flex items-center gap-2 border-t border-white/[0.07] pt-4 text-xs leading-5 text-neutral-500">

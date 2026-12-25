@@ -160,7 +160,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
       <div className="container-shell surface overflow-hidden rounded-[2rem] p-6 sm:p-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.2em] text-[#c8f169] uppercase">
+            <p className="text-xs font-bold tracking-[0.2em] text-[#00d6ca] uppercase">
               Descoberta por localização
             </p>
             <h2
@@ -196,7 +196,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
 
         {status === "idle" && (
           <div className="mt-7 flex items-start gap-3 rounded-2xl border border-white/[0.07] bg-black/20 p-4">
-            <MapPin size={18} className="mt-0.5 shrink-0 text-[#c8f169]" />
+            <MapPin size={18} className="mt-0.5 shrink-0 text-[#00d6ca]" />
             <p className="text-xs leading-5 text-neutral-400">
               Ao clicar, o navegador solicitará sua autorização. As coordenadas
               serão enviadas ao serviço OpenStreetMap/Overpass para realizar a
@@ -230,7 +230,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                   {radiusKm} km{source ? ` · dados: ${source}` : ""}
                 </p>
               </div>
-              <span className="rounded-full border border-[#c8f169]/20 bg-[#c8f169]/[0.07] px-3 py-1.5 text-xs font-semibold text-[#d8f69c]">
+              <span className="rounded-full border border-[#00d6ca]/20 bg-[#00d6ca]/[0.07] px-3 py-1.5 text-xs font-semibold text-[#7ff0e8]">
                 <span className="inline-flex items-center gap-1.5">
                   <Navigation size={13} /> Perto de você
                 </span>
@@ -258,22 +258,22 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                             "Endereço não informado no mapa"}
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-[#d8f69c]">
+                      <span className="shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-[#7ff0e8]">
                         {distanceLabel(barbershop.distanceKm)}
                       </span>
                     </div>
 
                     {barbershop.platform ? (
-                      <div className="mt-4 rounded-xl border border-[#c8f169]/20 bg-[#c8f169]/[0.06] p-3">
+                      <div className="mt-4 rounded-xl border border-[#00d6ca]/20 bg-[#00d6ca]/[0.06] p-3">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-semibold text-[#d8f69c]">
+                          <p className="text-xs font-semibold text-[#7ff0e8]">
                             Barbearia cadastrada na plataforma
                           </p>
                           {barbershop.platform.rating && (
                             <span className="inline-flex items-center gap-1 text-xs font-semibold text-white">
                               <Star
                                 size={12}
-                                className="fill-[#c8f169] text-[#c8f169]"
+                                className="fill-[#00d6ca] text-[#00d6ca]"
                               />
                               {barbershop.platform.rating.average.toFixed(1)}
                               <span className="font-normal text-neutral-500">
@@ -307,7 +307,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                         )}
                         <a
                           href={`/barbershops/${barbershop.platform.id}`}
-                          className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#c8f169] hover:underline"
+                          className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#00d6ca] hover:underline"
                         >
                           Ver detalhes, planos e agendar{" "}
                           <ExternalLink size={13} />
@@ -316,7 +316,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                     ) : (
                       <div className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
                         <div className="flex items-center gap-2 text-xs font-semibold text-neutral-200">
-                          <Scissors size={14} className="text-[#c8f169]" />
+                          <Scissors size={14} className="text-[#00d6ca]" />
                           Barbearia sem cadastro na plataforma
                         </div>
                         <p className="mt-2 text-xs leading-5 text-neutral-400">
@@ -327,7 +327,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                           <p className="mt-2 inline-flex items-center gap-1 text-xs text-neutral-300">
                             <Star
                               size={12}
-                              className="fill-[#c8f169] text-[#c8f169]"
+                              className="fill-[#00d6ca] text-[#00d6ca]"
                             />
                             {barbershop.externalRating.average.toFixed(1)}
                             <span className="text-neutral-500">
@@ -343,7 +343,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                       {barbershop.phone && (
                         <a
                           href={`tel:${barbershop.phone.replace(/[^\d+]/g, "")}`}
-                          className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-[#c8f169]"
+                          className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-[#00d6ca]"
                         >
                           <Phone size={13} /> Ligar
                         </a>
@@ -353,7 +353,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                           href={barbershop.website}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-[#c8f169]"
+                          className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-[#00d6ca]"
                         >
                           <ExternalLink size={13} /> Site
                         </a>
@@ -367,7 +367,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                         href={barbershop.mapsUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 font-semibold text-[#c8f169] hover:underline"
+                        className="inline-flex items-center gap-1.5 font-semibold text-[#00d6ca] hover:underline"
                       >
                         <Navigation size={13} /> Como chegar
                       </a>
