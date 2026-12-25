@@ -25,6 +25,15 @@ export async function addTeamMember(barbershopId: string, form: FormData) {
         "Nenhuma conta com esse e-mail. A pessoa precisa se cadastrar na plataforma primeiro.",
       );
 
+    const current = await db.barbershopMember.findUnique({
+      where: { userId_barbershopId: { userId: user.id, barbershopId } },
+      select: { role: true },
+    });
+    if (current?.role === "OWNER")
+      throw new Error("O perfil do proprietário não pode ser alterado.");
+    if (current?.role === "MANAGER" && membership.role !== "OWNER")
+      throw new Error("Só o proprietário pode alterar o perfil de um gerente.");
+
     await db.$transaction(async (tx) => {
       await tx.barbershopMember.upsert({
         where: { userId_barbershopId: { userId: user.id, barbershopId } },

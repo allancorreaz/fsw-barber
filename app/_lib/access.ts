@@ -99,3 +99,17 @@ export async function professionalForUser(
     select: { id: true, name: true },
   });
 }
+
+/** Para rotas de API que alteram dados: resposta de bloqueio se a conta estiver suspensa. */
+export async function suspendedResponse(barbershopId: string) {
+  const { state } = await getPlatformAccess(barbershopId);
+  return state === "suspended"
+    ? Response.json(
+        {
+          error:
+            "A conta desta barbearia está suspensa por falta de pagamento.",
+        },
+        { status: 402 },
+      )
+    : null;
+}

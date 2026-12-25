@@ -1,3 +1,4 @@
+import { suspendedResponse } from "@/app/_lib/access";
 import { NextResponse } from "next/server";
 import { requireBarbershopRole } from "@/app/_lib/auth";
 import { db } from "@/app/_lib/prisma";
@@ -97,6 +98,8 @@ export async function PUT(request: Request, context: Context) {
     professionalId,
   );
   if (authorization.error) return authorization.error;
+  const blocked = await suspendedResponse(barbershopId);
+  if (blocked) return blocked;
   let body: { workingHours?: unknown };
   try {
     body = await request.json();
@@ -171,6 +174,8 @@ export async function POST(request: Request, context: Context) {
     professionalId,
   );
   if (authorization.error) return authorization.error;
+  const blocked = await suspendedResponse(barbershopId);
+  if (blocked) return blocked;
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;

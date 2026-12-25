@@ -1,5 +1,6 @@
 import { getPaymentProvider, hasOnlinePayments } from "@/app/_lib/payments";
 import Link from "next/link";
+import { ResetLinkForm } from "@/app/admin/reset-link";
 import { Flash } from "@/app/_components/flash";
 import { requirePlatformAdmin } from "@/app/_lib/access";
 import { computePlatformState } from "@/app/_lib/billing";
@@ -84,6 +85,7 @@ export default async function AdminPage({
       </p>
       <div className="mt-6">
         <Flash ok={query.ok} error={query.error} />
+        <ResetLinkForm />
       </div>
 
       <div className="space-y-3">
