@@ -1,3 +1,5 @@
+import { MAX_DAYS_AHEAD, SLOT_STEP_MINUTES } from "@/app/_lib/booking-rules";
+import { readJson } from "@/app/_lib/body";
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { db } from "@/app/_lib/prisma";
@@ -8,6 +10,10 @@ import {
   planCoverage,
 } from "@/app/_lib/billing";
 
+const tooFarMessage = `Agende com no máximo ${MAX_DAYS_AHEAD} dias de antecedência.`;
+const isTooFar = (date: Date) =>
+  date.getTime() > Date.now() + MAX_DAYS_AHEAD * 24 * 60 * 60 * 1000;
+
 type BookingPayload = {
   serviceId?: unknown;
   professionalId?: unknown;
@@ -16,7 +22,6 @@ type BookingPayload = {
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const dateTimePattern = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/;
 const TZ = "America/Sao_Paulo";
-const SLOT_STEP_MINUTES = 15;
 const ACTIVE_BOOKING_STATUSES = [
   "REQUESTED",
   "CONFIRMED",
@@ -61,7 +66,10 @@ export async function GET(request: Request) {
       { status: 401 },
     );
   const url = new URL(request.url);
-  const serviceId = url.searchParams.get("serviceId") ?? "";
+  const serviceId = (url.searchParams.get("serviceId") ?? "").replaceAll(
+    "\u0000",
+    "",
+  );
   const date = url.searchParams.get("date") ?? "";
   if (!serviceId || !isValidDate(date))
     return NextResponse.json(
@@ -70,6 +78,8 @@ export async function GET(request: Request) {
     );
 
   const { start, end } = localDateRange(date);
+  if (isTooFar(start))
+    return NextResponse.json({ error: tooFarMessage }, { status: 400 });
   const weekday = new Date(`${date}T12:00:00-03:00`).getDay();
   try {
     const service = await db.barbershopService.findFirst({
@@ -180,7 +190,7 @@ export async function POST(request: Request) {
     );
   let payload: BookingPayload;
   try {
-    payload = (await request.json()) as BookingPayload;
+    payload = (await readJson(request)) as BookingPayload;
   } catch {
     return NextResponse.json(
       { error: "Corpo da solicitação inválido." },
@@ -210,6 +220,9 @@ export async function POST(request: Request) {
       { error: "Escolha uma data e horário futuros." },
       { status: 400 },
     );
+
+  if (isTooFar(bookingDate))
+    return NextResponse.json({ error: tooFarMessage }, { status: 400 });
 
   try {
     const booking = await db.$transaction(
@@ -269,6 +282,8 @@ export async function POST(request: Request) {
         const insideHours = hours.some(
           (row) =>
             startMinutes >= toMinutes(row.startTime) &&
+            (startMinutes - toMinutes(row.startTime)) % SLOT_STEP_MINUTES ===
+              0 &&
             endMinutes <= toMinutes(row.endTime),
         );
         if (!insideHours) return { error: "OUTSIDE_WORKING_HOURS" as const };
@@ -385,10 +400,7 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2034"
-    ) {
+    if ((error as { code?: string }).code === "P2034") {
       return NextResponse.json(
         {
           error:

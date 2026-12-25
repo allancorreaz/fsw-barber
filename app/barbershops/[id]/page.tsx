@@ -1,3 +1,4 @@
+import { Flash } from "@/app/_components/flash";
 import { CpfInput } from "@/app/_components/cpf-input";
 import { getPaymentProvider, hasOnlinePayments } from "@/app/_lib/payments";
 import Link from "next/link";
@@ -189,11 +190,9 @@ export default async function BarbershopDetailsPage({
             <Notice tone={returnNotice.tone}>{returnNotice.text}</Notice>
           </div>
         )}
-        {query.error && (
-          <div className="mt-6">
-            <Notice tone="error">{query.error}</Notice>
-          </div>
-        )}
+        <div className="mt-6">
+          <Flash error={query.error} />
+        </div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
           <section className="space-y-12">

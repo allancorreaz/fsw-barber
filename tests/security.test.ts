@@ -1,6 +1,8 @@
 /**
  * Testes de segurança e de entrada de dados contra um servidor LOCAL em execução.
  * Uso: npm run dev (em outro terminal) e depois npm run test:security
+ * O teste de cadastro em massa bloqueia o seu IP por 1 hora; para repetir antes,
+ * apague a tabela LoginThrottle do banco local.
  */
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
@@ -306,6 +308,35 @@ test("cabeçalhos de proteção presentes", async () => {
   assert.ok(r.headers.get("referrer-policy"));
 });
 
+test("redirecionamento depois do login não aceita site externo", async () => {
+  const { safeRedirect } = await import("../app/_lib/safe-redirect");
+  for (const target of [
+    "//evil.com",
+    "https://evil.com",
+    "/\\evil.com",
+    "javascript:alert(1)",
+  ])
+    assert.equal(safeRedirect(target), "/account", target);
+});
+
+test("mensagem forjada na URL não aparece no painel", async () => {
+  const r = await call(`/dashboard/${shopId}/plans?error=AvisoFalso`, {
+    cookie: owner.cookie,
+  });
+  assert.equal(r.status, 200);
+  assert.doesNotMatch(r.text, /role="alert"[^>]*>AvisoFalso/);
+});
+
+test("central de ajuda tem um bloco para cada tela do painel", async () => {
+  const r = await call("/ajuda");
+  assert.equal(r.status, 200);
+  const ids =
+    "overview agenda subscribers plans services professionals sales products team finance settings billing";
+  for (const id of ids.split(" "))
+    assert.match(r.text, new RegExp(`id="${id}"`), id);
+});
+
+// Por último: esgota o limite de cadastros deste IP por 1 hora.
 test("cadastro em massa é limitado", async () => {
   const statuses: number[] = [];
   for (let i = 0; i < 30; i++)
@@ -325,15 +356,4 @@ test("cadastro em massa é limitado", async () => {
     statuses.includes(429),
     "30 contas criadas em sequência sem bloqueio",
   );
-});
-
-test("redirecionamento depois do login não aceita site externo", async () => {
-  const { safeRedirect } = await import("../app/_lib/safe-redirect");
-  for (const target of [
-    "//evil.com",
-    "https://evil.com",
-    "/\\evil.com",
-    "javascript:alert(1)",
-  ])
-    assert.equal(safeRedirect(target), "/account", target);
 });

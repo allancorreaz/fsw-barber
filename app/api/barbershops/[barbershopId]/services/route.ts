@@ -1,3 +1,4 @@
+import { readJson } from "@/app/_lib/body";
 import { suspendedResponse } from "@/app/_lib/access";
 import { NextResponse } from "next/server";
 import { requireBarbershopRole } from "@/app/_lib/auth";
@@ -79,7 +80,7 @@ export async function POST(request: Request, context: Context) {
   if (blocked) return blocked;
   let body: unknown;
   try {
-    body = await request.json();
+    body = await readJson(request);
   } catch {
     return NextResponse.json({ error: "JSON inválido." }, { status: 400 });
   }

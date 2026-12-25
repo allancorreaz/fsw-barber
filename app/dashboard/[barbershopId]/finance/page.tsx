@@ -310,7 +310,7 @@ export default async function FinancePage({ params, searchParams }: Props) {
           <article key={kpi.label} className="surface rounded-2xl p-5">
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm text-neutral-400">{kpi.label}</p>
-              <HelpTip title={kpi.label} text={kpi.help} />
+              <HelpTip topic="finance" title={kpi.label} text={kpi.help} />
             </div>
             <p className="mt-2 text-2xl font-black tabular-nums">{kpi.value}</p>
             <p className="mt-1 text-xs text-neutral-500">{kpi.hint}</p>
@@ -322,6 +322,7 @@ export default async function FinancePage({ params, searchParams }: Props) {
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-bold">Receita por dia</h2>
           <HelpTip
+            topic="finance"
             title="Receita por dia"
             text="Uma barra para cada dia do período. Ajuda a ver os dias fortes e fracos."
           />
@@ -420,7 +421,7 @@ function Ranking({
     <article className="surface rounded-2xl p-6">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-bold">{title}</h2>
-        <HelpTip title={title} text={help} />
+        <HelpTip topic="finance" title={title} text={help} />
       </div>
       {rows.length === 0 ? (
         <p className="mt-4 text-sm text-neutral-500">{empty}</p>
@@ -461,7 +462,7 @@ function Breakdown({
     <article className="surface rounded-2xl p-6">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-bold">{title}</h2>
-        <HelpTip title={title} text={help} />
+        <HelpTip topic="finance" title={title} text={help} />
       </div>
       {rows.length === 0 ? (
         <p className="mt-4 text-sm text-neutral-500">{empty}</p>

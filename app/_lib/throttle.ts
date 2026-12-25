@@ -32,3 +32,24 @@ export async function recordFailure(key: string) {
 export async function clearFailures(key: string) {
   await db.loginThrottle.deleteMany({ where: { key } });
 }
+
+const MAX_SIGNUPS = 10;
+const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
+
+/** Conta um cadastro para este IP. Devolve false depois de 10 na mesma hora. */
+export async function allowSignup(request: Request) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
+  const key = createHash("sha256").update(`cadastro|${ip}`).digest("hex");
+  const now = new Date();
+  await db.loginThrottle.deleteMany({ where: { key, resetAt: { lte: now } } });
+  const row = await db.loginThrottle.upsert({
+    where: { key },
+    create: {
+      key,
+      failures: 1,
+      resetAt: new Date(now.getTime() + SIGNUP_WINDOW_MS),
+    },
+    update: { failures: { increment: 1 } },
+  });
+  return row.failures <= MAX_SIGNUPS;
+}

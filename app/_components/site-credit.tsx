@@ -18,6 +18,12 @@ export function SiteCredit() {
         </a>
       </span>
       <Link
+        href="/ajuda"
+        className={`${linkClass} underline underline-offset-4`}
+      >
+        Central de ajuda
+      </Link>
+      <Link
         href="/sobre"
         className={`${linkClass} underline underline-offset-4`}
       >

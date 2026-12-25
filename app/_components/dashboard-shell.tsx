@@ -239,6 +239,7 @@ export function DashboardShell({
             <div className="mt-2 flex items-center gap-3">
               <h1 className="text-3xl font-black tracking-tight">{title}</h1>
               <HelpTip
+                topic={active}
                 title={NAV.find((item) => item.key === active)!.label}
                 text={HELP[active]}
               />

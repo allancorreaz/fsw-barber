@@ -1,7 +1,9 @@
+import { readJson } from "@/app/_lib/body";
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { isStrongPassword, PASSWORD_HINT } from "@/app/_lib/password";
 import { db } from "@/app/_lib/prisma";
+import { allowSignup } from "@/app/_lib/throttle";
 import { createUserSession, hashPassword } from "@/app/_lib/auth";
 
 export const runtime = "nodejs";
@@ -9,7 +11,7 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   let payload: unknown;
   try {
-    payload = await request.json();
+    payload = await readJson(request);
   } catch {
     return NextResponse.json(
       { error: "Corpo da solicitação inválido." },
@@ -42,6 +44,11 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (!(await allowSignup(request)))
+      return NextResponse.json(
+        { error: "Muitos cadastros deste acesso. Tente de novo em 1 hora." },
+        { status: 429 },
+      );
     const existing = await db.user.findUnique({
       where: { email },
       select: { id: true },

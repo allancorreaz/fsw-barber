@@ -152,7 +152,7 @@ export default async function BarbershopDashboardPage({ params }: Props) {
               </p>
             </Link>
             <div className="absolute top-4 right-4">
-              <HelpTip title={card.label} text={card.help} />
+              <HelpTip topic="overview" title={card.label} text={card.help} />
             </div>
           </div>
         ))}
@@ -185,6 +185,7 @@ export default async function BarbershopDashboardPage({ params }: Props) {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold">Configuração da barbearia</h2>
             <HelpTip
+              topic="overview"
               title="Configuração da barbearia"
               text="A lista do que falta para os clientes conseguirem assinar e agendar. Cada item leva à tela certa e é riscado quando fica pronto."
             />

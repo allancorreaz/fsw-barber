@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/app/_lib/auth";
 import { appUrl } from "@/app/_lib/config";
 import { verifySignedPayload } from "@/app/_lib/crypto";
 import { getPaymentProvider } from "@/app/_lib/payments";
+import { FLASH_COOKIE, FLASH_OPTIONS, flashHash } from "@/app/_lib/flash-hash";
 import { saveBarbershopConnection } from "@/app/_lib/payments/merchants";
 import { db } from "@/app/_lib/prisma";
 
@@ -12,13 +13,16 @@ export async function GET(request: Request) {
   const state = verifySignedPayload<{ b: string; u: string }>(
     url.searchParams.get("state") ?? "",
   );
-  const back = (barbershopId: string, key: "ok" | "error", message: string) =>
-    NextResponse.redirect(
+  const back = (barbershopId: string, key: "ok" | "error", message: string) => {
+    const response = NextResponse.redirect(
       new URL(
         `/dashboard/${barbershopId}/settings?${key}=${encodeURIComponent(message)}`,
         appUrl(),
       ),
     );
+    response.cookies.set(FLASH_COOKIE, flashHash(message), FLASH_OPTIONS);
+    return response;
+  };
 
   if (!state) return NextResponse.redirect(new URL("/account", appUrl()));
   const user = await getCurrentUser();
