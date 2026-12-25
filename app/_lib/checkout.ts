@@ -6,16 +6,50 @@ import {
   findUsableConsumerSubscription,
   parseExternalReference,
   syncRecurring,
+  type ExternalRef,
 } from "@/app/_lib/billing";
 import { requirePayerDocument } from "@/app/_lib/document";
 import { db } from "@/app/_lib/prisma";
-import { getPaymentProvider } from "@/app/_lib/payments";
+import {
+  getPaymentProvider,
+  PaymentProviderError,
+  type MerchantCredentials,
+} from "@/app/_lib/payments";
 import {
   barbershopMerchant,
   platformMerchant,
 } from "@/app/_lib/payments/merchants";
 
 const webhookUrl = () => `${appUrl()}/api/webhooks/payments`;
+
+/**
+ * Antes de criar outra assinatura no gateway, encerra a tentativa anterior não paga,
+ * para o cliente nunca ficar com duas cobranças recorrentes.
+ */
+async function discardUnpaidRecurring(
+  merchant: MerchantCredentials,
+  ref: ExternalRef,
+  recurringId: string,
+) {
+  const provider = getPaymentProvider();
+  let info;
+  try {
+    info = await provider.getRecurring(merchant, recurringId);
+  } catch (error) {
+    if (error instanceof PaymentProviderError && error.status === 404) return;
+    throw error;
+  }
+  if (info.status === "cancelled") return;
+  if (
+    info.status === "active" &&
+    info.nextPaymentDate &&
+    info.nextPaymentDate > new Date()
+  ) {
+    await syncRecurring(ref, info);
+    throw new Error("Este pagamento já foi confirmado. Atualize a página.");
+  }
+  await provider.cancelRecurring(merchant, recurringId);
+}
 
 /* ---------------------------- Plano do cliente ---------------------------- */
 
@@ -68,6 +102,13 @@ export async function startConsumerCheckout(
         gateway: getPaymentProvider().id,
       },
     }));
+
+  if (pending?.gatewaySubscriptionId)
+    await discardUnpaidRecurring(
+      merchant,
+      { kind: "plan", id: sub.id },
+      pending.gatewaySubscriptionId,
+    );
 
   const checkout = await getPaymentProvider().createRecurringCheckout(
     merchant,
@@ -189,18 +230,30 @@ export async function startServiceCheckout(
     backUrl: `${appUrl()}/account?pagamento=${payment.id}`,
     notificationUrl: webhookUrl(),
   });
+  await rememberChargeId(payment.id, checkout.id);
   return checkout.checkoutUrl;
+}
+
+/** No Asaas o id do checkout já é o da cobrança; no Mercado Pago não (é a preferência). */
+async function rememberChargeId(billingPaymentId: string, chargeId: string) {
+  if (getPaymentProvider().id !== "asaas") return;
+  await db.billingPayment.update({
+    where: { id: billingPaymentId },
+    data: { gatewayPaymentId: chargeId },
+  });
 }
 
 /** Confere um pagamento avulso quando o cliente volta do checkout (complementa o webhook). */
 export async function confirmReturnedPayment(
   billingPaymentId: string,
-  gatewayPaymentId: string,
+  returnedId?: string,
 ) {
   const local = await db.billingPayment.findUnique({
     where: { id: billingPaymentId },
   });
   if (!local || local.status === "CONFIRMED") return;
+  const gatewayPaymentId = returnedId || local.gatewayPaymentId;
+  if (!gatewayPaymentId) return;
   const merchant =
     local.purpose === "SAAS_SUBSCRIPTION"
       ? platformMerchant()
@@ -239,6 +292,12 @@ export async function startSaasRecurringCheckout(
     sub.currentPeriodEnd > new Date()
       ? sub.currentPeriodEnd
       : undefined;
+  if (sub.gatewaySubscriptionId && sub.gateway !== "manual")
+    await discardUnpaidRecurring(
+      platformMerchant(),
+      { kind: "saas", id: sub.id },
+      sub.gatewaySubscriptionId,
+    );
   const checkout = await getPaymentProvider().createRecurringCheckout(
     platformMerchant(),
     {
@@ -292,6 +351,7 @@ export async function startSaasPixCheckout(
       notificationUrl: webhookUrl(),
     },
   );
+  await rememberChargeId(payment.id, checkout.id);
   return checkout.checkoutUrl;
 }
 

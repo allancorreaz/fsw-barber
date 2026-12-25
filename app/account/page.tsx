@@ -2,7 +2,7 @@ import { CpfInput } from "@/app/_components/cpf-input";
 import { getPaymentProvider, hasOnlinePayments } from "@/app/_lib/payments";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Notice } from "@/app/_components/dashboard-shell";
+import { inputClass, Notice } from "@/app/_components/dashboard-shell";
 import { Flash } from "@/app/_components/flash";
 import { ROLE_LABEL, isPlatformAdmin } from "@/app/_lib/access";
 import { getCurrentUser } from "@/app/_lib/auth";
@@ -18,6 +18,7 @@ import {
 import { db } from "@/app/_lib/prisma";
 import {
   cancelMyBooking,
+  changePassword,
   cancelMySubscription,
   payMyBooking,
   reviewBooking,
@@ -40,7 +41,7 @@ export default async function AccountPage({ searchParams }: Props) {
   if (!user) redirect("/login?next=/account");
 
   let paymentNotice = "";
-  if (query.pagamento && query.payment_id) {
+  if (query.pagamento) {
     const own = await db.billingPayment.findFirst({
       where: { id: query.pagamento, userId: user.id },
     });
@@ -356,6 +357,40 @@ export default async function AccountPage({ searchParams }: Props) {
             </ul>
           </>
         )}
+
+        <details className="mt-12 max-w-sm">
+          <summary className="cursor-pointer text-xl font-bold">
+            Alterar senha
+          </summary>
+          <form action={changePassword} className="mt-4 space-y-3">
+            <input
+              type="password"
+              name="current"
+              required
+              placeholder="Senha atual"
+              aria-label="Senha atual"
+              autoComplete="current-password"
+              className={inputClass}
+            />
+            <input
+              type="password"
+              name="password"
+              required
+              minLength={10}
+              maxLength={128}
+              placeholder="Nova senha"
+              aria-label="Nova senha"
+              autoComplete="new-password"
+              className={inputClass}
+            />
+            <p className="text-xs text-neutral-500">
+              Ao menos 10 caracteres, com maiúscula, minúscula e número.
+            </p>
+            <button className="accent-button rounded-lg px-4 py-2 text-xs font-bold">
+              Salvar nova senha
+            </button>
+          </form>
+        </details>
 
         <div className="mt-12 flex flex-wrap items-end justify-between gap-4 border-t border-white/10 pt-10">
           <div>

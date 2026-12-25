@@ -18,7 +18,7 @@ A mensalidade SaaS da barbearia é diferente do plano que a barbearia vende aos 
 - Tailwind CSS 4
 - Prisma ORM 5
 - PostgreSQL (Neon)
-- Mercado Pago (OAuth, assinaturas e Checkout Pro), atrás de uma interface que permite trocar de provedor
+- Asaas (padrão) ou Mercado Pago, atrás de uma interface que permite trocar de provedor
 - Vercel para hospedagem e rotina diária (Cron)
 
 ## Desenvolvimento
@@ -42,8 +42,16 @@ Não execute `prisma/seed.ts` contra o banco de produção. O seed contém dados
 
 Implementado e testado ponta a ponta localmente: busca por proximidade, contas e papéis, agenda por barbeiro, planos e assinantes, regra "só assinante agenda", serviços avulsos, avaliações, financeiro, mensalidade da plataforma com suspensão automática e painel `/admin`.
 
-A integração com o Mercado Pago está implementada, mas precisa ser validada com credenciais de teste antes de cobrar clientes reais (ver [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+Contas também têm troca de senha, redefinição por link (gerado em `/admin`) e limite de tentativas de login.
+
+As integrações de pagamento (Asaas, padrão, e Mercado Pago) estão implementadas, mas precisam ser validadas em sandbox antes de cobrar clientes reais.
+
+### Pendências antes de abrir ao público
+
+- [ ] Validar o Asaas no sandbox real: conectar a barbearia, assinar um plano, pagar e conferir o webhook.
+- [ ] Publicar termos de uso e política de privacidade (o sistema recebe nome, e-mail, telefone e CPF).
+- [ ] Envio de e-mail (hoje a redefinição de senha passa pelo suporte).
 
 ## Qualidade
 
-A integração contínua executa instalação, geração do Prisma Client, lint e build. `npm run test:billing` cobre a lógica de cobrança.
+A integração contínua executa instalação, geração do Prisma Client, lint, build, verificação de tipos, migrations e testes. `npm run test:billing` cobre a lógica de cobrança.

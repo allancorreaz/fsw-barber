@@ -427,3 +427,10 @@ model GatewayWebhookEvent {
   @@unique([gateway, eventId])
   @@index([processedAt, createdAt])
 }
+
+// Tentativas de login com senha errada, para frear ataques de força bruta.
+model LoginThrottle {
+  key      String   @id
+  failures Int      @default(0)
+  resetAt  DateTime
+}
