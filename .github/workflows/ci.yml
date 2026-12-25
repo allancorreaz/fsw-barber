@@ -16,6 +16,16 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: barber
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,5 +45,19 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/barber?schema=public
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Migrate test database
+        run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/barber?schema=public
+          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/barber?schema=public
+
+      - name: Tests
+        run: npm run test:billing
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/barber?schema=public
