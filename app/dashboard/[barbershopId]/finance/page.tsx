@@ -61,7 +61,7 @@ export default async function FinancePage({ params, searchParams }: Props) {
   const ctx = await requireDashboard(barbershopId, MANAGEMENT);
   const { start, end } = range(period);
 
-  const [payments, subs, bookings] = await Promise.all([
+  const [payments, subs, bookings, sales] = await Promise.all([
     db.billingPayment.findMany({
       where: {
         barbershopId,
@@ -106,11 +106,34 @@ export default async function FinancePage({ params, searchParams }: Props) {
         professional: { select: { name: true } },
       },
     }),
+    db.sale.findMany({
+      where: {
+        barbershopId,
+        cancelledAt: null,
+        createdAt: { gte: start, lt: end },
+      },
+      select: {
+        total: true,
+        method: true,
+        createdAt: true,
+        items: { select: { quantity: true, unitCost: true } },
+      },
+    }),
   ]);
 
   const sum = (rows: typeof payments) =>
     rows.reduce((total, row) => total + Number(row.amount), 0);
-  const total = sum(payments);
+  const salesRevenue = sales.reduce((acc, sale) => acc + Number(sale.total), 0);
+  const salesCost = sales.reduce(
+    (acc, sale) =>
+      acc +
+      sale.items.reduce(
+        (cost, item) => cost + item.quantity * Number(item.unitCost),
+        0,
+      ),
+    0,
+  );
+  const total = sum(payments) + salesRevenue;
   const planRevenue = sum(
     payments.filter((row) => row.purpose === "CONSUMER_PLAN"),
   );
@@ -147,6 +170,10 @@ export default async function FinancePage({ params, searchParams }: Props) {
   for (const row of payments) {
     const key = METHOD_LABEL[row.method ?? ""] ?? "Outros";
     byMethod.set(key, (byMethod.get(key) ?? 0) + Number(row.amount));
+  }
+  for (const sale of sales) {
+    const key = METHOD_LABEL[sale.method] ?? "Pix";
+    byMethod.set(key, (byMethod.get(key) ?? 0) + Number(sale.total));
   }
 
   const byPlan = new Map<string, number>();
@@ -193,6 +220,10 @@ export default async function FinancePage({ params, searchParams }: Props) {
       const key = localDateKey(row.paidAt);
       daily.set(key, (daily.get(key) ?? 0) + Number(row.amount));
     }
+  for (const sale of sales) {
+    const key = localDateKey(sale.createdAt);
+    daily.set(key, (daily.get(key) ?? 0) + Number(sale.total));
+  }
   const days: Array<{ key: string; value: number }> = [];
   for (
     let cursor = new Date(start.getTime() + 12 * 3600_000);
@@ -220,6 +251,11 @@ export default async function FinancePage({ params, searchParams }: Props) {
       label: "Serviços avulsos",
       value: brl(serviceRevenue),
       hint: "Pagos à parte do plano",
+    },
+    {
+      label: "Venda de produtos",
+      value: brl(salesRevenue),
+      hint: `Lucro bruto ${brl(salesRevenue - salesCost)}`,
     },
     {
       label: "Receita recorrente (MRR)",

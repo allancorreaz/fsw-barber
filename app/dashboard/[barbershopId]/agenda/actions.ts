@@ -3,6 +3,7 @@
 import type { BookingStatus } from "@prisma/client";
 import { ALL_STAFF, assertBarbershopRole } from "@/app/_lib/access";
 import { runAction, text } from "@/app/_lib/actions";
+import { consumeSupplies } from "@/app/_lib/inventory";
 import { db } from "@/app/_lib/prisma";
 
 const TRANSITIONS: Record<
@@ -80,9 +81,17 @@ export async function updateBookingStatus(
       throw new Error(
         "Esse agendamento não pode mudar para esse status agora.",
       );
-    await db.booking.update({
-      where: { id: booking.id },
-      data: { status: transition.to },
+    const { user } = await assertBarbershopRole(barbershopId, ALL_STAFF);
+    await db.$transaction(async (tx) => {
+      // Filtrar pelo status atual impede que um duplo clique baixe o estoque duas vezes.
+      const changed = await tx.booking.updateMany({
+        where: { id: booking.id, status: { in: transition.from } },
+        data: { status: transition.to },
+      });
+      if (changed.count === 0)
+        throw new Error("Esse agendamento já foi atualizado.");
+      if (transition.to === "COMPLETED")
+        await consumeSupplies(tx, booking, user.id);
     });
     return transition.message;
   });
