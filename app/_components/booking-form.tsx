@@ -1,6 +1,5 @@
 "use client";
 
-import { MAX_DAYS_AHEAD } from "@/app/_lib/booking-rules";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { CalendarDays, CheckCircle2, LoaderCircle } from "lucide-react";
 
@@ -40,12 +39,9 @@ export function BookingForm({
   const [availabilityState, setAvailabilityState] = useState<
     "idle" | "loading" | "ready" | "error"
   >("idle");
-  const minimumDate = new Date().toLocaleDateString("en-CA");
-  const [maximumDate] = useState(() =>
-    new Date(Date.now() + (MAX_DAYS_AHEAD - 1) * 86_400_000).toLocaleDateString(
-      "en-CA",
-    ),
-  );
+  const [days, setDays] = useState<string[] | null>(null);
+  const [blocked, setBlocked] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
   const selectedProfessional = professionals.find(
     (professional) => professional.id === professionalId,
   );
@@ -53,6 +49,32 @@ export function BookingForm({
     () => selectedProfessional?.availableSlots ?? [],
     [selectedProfessional],
   );
+
+  // Só os dias que o barbeiro abriu.
+  useEffect(() => {
+    if (!serviceId) return;
+    let active = true;
+    fetch(`/api/bookings?serviceId=${encodeURIComponent(serviceId)}`, {
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        const result = (await response.json()) as {
+          days?: string[];
+          blocked?: string | null;
+          error?: string;
+        };
+        if (!active) return;
+        if (!response.ok) setError(result.error ?? "");
+        setDays(result.days ?? []);
+        setBlocked(result.blocked ?? null);
+      })
+      .catch(() => {
+        if (active) setDays([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [serviceId, reload]);
 
   useEffect(() => {
     if (!date || !serviceId) return;
@@ -128,6 +150,7 @@ export function BookingForm({
           : null,
       );
       setDate("");
+      setReload((value) => value + 1);
       setTime("");
       setProfessionalId("");
       setProfessionals([]);
@@ -184,11 +207,13 @@ export function BookingForm({
           value={serviceId}
           onChange={(event) => {
             setServiceId(event.target.value);
+            setDays(null);
+            setDate("");
             setError("");
             setProfessionalId("");
             setTime("");
             setProfessionals([]);
-            setAvailabilityState(date ? "loading" : "idle");
+            setAvailabilityState("idle");
           }}
           className="w-full rounded-xl border border-white/10 bg-[#222222] px-3 py-3 text-white outline-none focus:border-[#d4d4d8]"
           required
@@ -205,12 +230,15 @@ export function BookingForm({
         </select>
       </label>
 
+      {blocked && (
+        <p className="rounded-xl border border-amber-300/25 bg-amber-300/[0.08] p-3 text-sm leading-6 text-amber-100">
+          {blocked}
+        </p>
+      )}
+
       <label className="block space-y-2 text-sm">
         <span className="font-semibold text-neutral-200">Data</span>
-        <input
-          type="date"
-          min={minimumDate}
-          max={maximumDate}
+        <select
           value={date}
           onChange={(event) => {
             setDate(event.target.value);
@@ -222,7 +250,21 @@ export function BookingForm({
           }}
           className="w-full rounded-xl border border-white/10 bg-[#222222] px-3 py-3 text-white outline-none focus:border-[#d4d4d8]"
           required
-        />
+          disabled={!days?.length}
+        >
+          <option value="">
+            {days?.length === 0 ? "Agenda ainda não aberta" : "Escolha o dia"}
+          </option>
+          {days?.map((day) => (
+            <option key={day} value={day}>
+              {new Date(`${day}T12:00:00`).toLocaleDateString("pt-BR", {
+                weekday: "short",
+                day: "2-digit",
+                month: "2-digit",
+              })}
+            </option>
+          ))}
+        </select>
       </label>
 
       {date && availabilityState === "loading" && (
@@ -367,9 +409,8 @@ export function BookingForm({
         {submitting ? "Solicitando..." : "Solicitar agendamento"}
       </button>
       <p className="text-xs leading-5 text-neutral-500">
-        Os horários consideram a duração do serviço, a jornada, as folgas e os
-        agendamentos existentes do profissional. O agendamento será vinculado à
-        sua conta.
+        Só aparecem os horários que o barbeiro abriu. O agendamento será
+        vinculado à sua conta.
       </p>
     </form>
   );

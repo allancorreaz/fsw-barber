@@ -74,6 +74,12 @@ export default async function BarbershopDashboardPage({ params }: Props) {
     ]);
 
   const base = `/dashboard/${barbershopId}`;
+  const openDays = await db.agendaRelease.count({
+    where: {
+      day: { gte: localDateKey() },
+      professional: { barbershopId },
+    },
+  });
   const checklist = [
     {
       done: Boolean(ctx.barbershop.latitude && ctx.barbershop.longitude),
@@ -90,6 +96,11 @@ export default async function BarbershopDashboardPage({ params }: Props) {
       done: (counts?._count.professionals ?? 0) > 0,
       label: "Cadastrar os profissionais e a jornada",
       href: `${base}/professionals`,
+    },
+    {
+      done: openDays > 0,
+      label: "Abrir a agenda para os clientes",
+      href: `${base}/agenda`,
     },
     {
       done: (counts?._count.consumerPlans ?? 0) > 0,
@@ -168,8 +179,8 @@ export default async function BarbershopDashboardPage({ params }: Props) {
         <div className="surface mt-6 rounded-2xl p-5">
           <h2 className="font-bold">Sua agenda</h2>
           <p className="mt-1 text-sm text-neutral-400">
-            Defina seus dias, horários e folgas. Os clientes só veem os horários
-            livres.
+            Defina sua jornada e folgas. Os clientes só veem os dias que você
+            abrir na Agenda.
           </p>
           <Link
             href={`${base}/professionals/${ownProfessional.id}/schedule`}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { DashboardShell, inputClass } from "@/app/_components/dashboard-shell";
 import { Flash } from "@/app/_components/flash";
+import { AgendaReleases } from "@/app/_components/agenda-releases";
 import {
   ALL_STAFF,
   professionalForUser,
@@ -64,6 +65,19 @@ export default async function AgendaPage({ params, searchParams }: Props) {
         orderBy: { name: "asc" },
       })
     : [];
+  const manages = ctx.roles.some(
+    (role) => role === "OWNER" || role === "MANAGER",
+  );
+  const mine = await professionalForUser(barbershopId, ctx.user.id);
+  const canOpen = manages
+    ? await db.professional.findMany({
+        where: { barbershopId, active: true },
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+      })
+    : mine
+      ? [mine]
+      : [];
   const professionalFilter = isFrontDesk
     ? query.professional || undefined
     : (own?.id ?? "__none__");
@@ -135,6 +149,7 @@ export default async function AgendaPage({ params, searchParams }: Props) {
       }
     >
       <Flash ok={query.ok} error={query.error} />
+      <AgendaReleases barbershopId={barbershopId} professionals={canOpen} />
 
       <form className="mb-6 flex flex-wrap items-end gap-3" action={base}>
         <label className="text-xs text-neutral-400">

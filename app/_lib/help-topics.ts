@@ -11,6 +11,7 @@ export const HELP_TOPICS = [
       "Em Configurações, marque a localização e conecte a conta que recebe os pagamentos.",
       "Cadastre os serviços, com preço e duração.",
       "Cadastre os profissionais, os serviços de cada um e a jornada.",
+      "Abra a agenda: sem isso o cliente não vê horários.",
       "Crie os planos de assinatura e compartilhe o link público da barbearia.",
     ],
   },
@@ -31,6 +32,8 @@ export const HELP_TOPICS = [
     who: "Toda a equipe (o barbeiro mexe só nos próprios atendimentos)",
     summary: "Os atendimentos de cada dia e o andamento de cada um.",
     steps: [
+      "Em Abrir agenda para clientes, escolha os dias e horários. O cliente só vê o que você abrir.",
+      "Fechar um horário não cancela o que já foi marcado.",
       "O pedido do cliente chega como solicitado. Toque em Confirmar.",
       "Use Iniciar quando o atendimento começar e Concluir ao terminar.",
       "Se o cliente faltar, marque Não veio.",
@@ -44,6 +47,7 @@ export const HELP_TOPICS = [
     summary: "Quem tem plano na barbearia e a situação de cada um.",
     steps: [
       "Para quem pagou no balcão, use Registrar assinatura paga (de 1 a 12 meses). A pessoa precisa ter conta.",
+      "Cada cliente tem um agendamento em aberto por vez. Só o proprietário usa Liberar +1 horário, que vale uma vez.",
       "Ao cancelar, o cliente mantém o acesso até o fim do período já pago.",
     ],
   },
@@ -76,7 +80,7 @@ export const HELP_TOPICS = [
     steps: [
       "Marque quais serviços cada profissional faz.",
       "Defina os dias e horários de trabalho e registre as folgas.",
-      "Sem jornada cadastrada, o cliente não vê horários.",
+      "A jornada serve de modelo: o cliente só vê os dias abertos na Agenda.",
     ],
   },
   {
@@ -153,7 +157,8 @@ export const HELP_TOPICS = [
     summary: "Como assinar um plano e agendar.",
     steps: [
       "Crie sua conta, escolha a barbearia e assine um plano.",
-      "Escolha serviço, profissional, data e horário. Dá para agendar com até 60 dias de antecedência.",
+      "Escolha serviço, dia, profissional e horário. Só aparecem os dias que o barbeiro abriu.",
+      "Você pode ter um agendamento em aberto por vez. Para outro, peça a liberação ao barbeiro.",
       "Para cancelar online, faça isso até 2 horas antes.",
     ],
   },

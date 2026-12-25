@@ -94,7 +94,7 @@ const HELP: Record<NavKey, string> = {
   overview:
     "O resumo do dia: atendimentos, pedidos esperando confirmação, assinantes ativos e o que ainda falta configurar.",
   agenda:
-    "Os atendimentos de cada dia. Confirme o pedido do cliente, inicie e conclua, ou marque que ele não veio. Ao concluir, os insumos do serviço saem do estoque.",
+    "Abra os horários para os clientes e acompanhe os atendimentos. Confirme o pedido do cliente, inicie e conclua, ou marque que ele não veio. Ao concluir, os insumos do serviço saem do estoque.",
   subscribers:
     "Quem tem plano na sua barbearia e a situação de cada um. Use também para registrar quem pagou no balcão.",
   plans:

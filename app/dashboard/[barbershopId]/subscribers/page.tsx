@@ -8,6 +8,7 @@ import { db } from "@/app/_lib/prisma";
 import {
   addManualSubscriber,
   cancelSubscriber,
+  toggleExtraBooking,
   refreshSubscriber,
 } from "./actions";
 
@@ -58,6 +59,12 @@ export default async function SubscribersPage({ params, searchParams }: Props) {
       orderBy: { price: "asc" },
     }),
   ]);
+  const isOwner = ctx.roles.includes("OWNER");
+  const passes = await db.extraBookingPass.findMany({
+    where: { barbershopId, usedAt: null },
+    select: { userId: true },
+  });
+  const released = new Set(passes.map((pass) => pass.userId));
   const visible =
     filter.key === "active"
       ? subs.filter((sub) => consumerSubscriptionIsUsable(sub))
@@ -164,6 +171,11 @@ export default async function SubscribersPage({ params, searchParams }: Props) {
                   <td className="p-4">
                     <p className="font-semibold">{sub.user.name}</p>
                     <p className="text-xs text-neutral-500">{sub.user.email}</p>
+                    {released.has(sub.userId) && (
+                      <p className="mt-1 text-xs text-amber-100">
+                        Pode marcar 1 a mais
+                      </p>
+                    )}
                   </td>
                   <td className="p-4">
                     {sub.plan.name}
@@ -186,6 +198,22 @@ export default async function SubscribersPage({ params, searchParams }: Props) {
                   </td>
                   <td className="p-4">
                     <div className="flex justify-end gap-2">
+                      {isOwner && (
+                        <form
+                          action={toggleExtraBooking.bind(null, barbershopId)}
+                        >
+                          <input
+                            type="hidden"
+                            name="userId"
+                            value={sub.userId}
+                          />
+                          <button className="rounded-lg border border-white/10 px-2.5 py-1.5 text-xs whitespace-nowrap text-neutral-300 hover:text-white">
+                            {released.has(sub.userId)
+                              ? "Retirar extra"
+                              : "Liberar +1 horário"}
+                          </button>
+                        </form>
+                      )}
                       {sub.gateway !== "manual" &&
                         sub.gatewaySubscriptionId && (
                           <form
