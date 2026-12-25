@@ -1,3 +1,4 @@
+import { HelpTip } from "@/app/_components/help-tip";
 import { DashboardShell } from "@/app/_components/dashboard-shell";
 import { MANAGEMENT, requireDashboard } from "@/app/_lib/access";
 import { consumerSubscriptionIsUsable } from "@/app/_lib/billing";
@@ -239,36 +240,43 @@ export default async function FinancePage({ params, searchParams }: Props) {
   const kpis = [
     {
       label: "Receita recebida",
+      help: "Tudo que já entrou no período: planos, serviços avulsos e produtos.",
       value: brl(total),
       hint: `${formatDate(start)} a ${formatDate(new Date(end.getTime() - 1))}`,
     },
     {
       label: "Receita de planos",
+      help: "Quanto os clientes pagaram de assinatura no período.",
       value: brl(planRevenue),
       hint: "Mensalidades dos clientes",
     },
     {
       label: "Serviços avulsos",
+      help: "Serviços pagos por fora do plano, online ou no balcão.",
       value: brl(serviceRevenue),
       hint: "Pagos à parte do plano",
     },
     {
       label: "Venda de produtos",
+      help: "Total vendido no balcão. O lucro bruto desconta o custo dos produtos.",
       value: brl(salesRevenue),
       hint: `Lucro bruto ${brl(salesRevenue - salesCost)}`,
     },
     {
       label: "Receita recorrente (MRR)",
+      help: "Quanto os planos ativos devem gerar por mês, se ninguém cancelar.",
       value: brl(mrr),
       hint: `${activeSubs.length} assinantes ativos`,
     },
     {
       label: "Novas assinaturas",
+      help: "Assinaturas que começaram no período e quantas foram canceladas.",
       value: String(newSubs),
       hint: `${cancellations} cancelamentos no período`,
     },
     {
       label: "Atendimentos concluídos",
+      help: "Atendimentos finalizados no período, faltas e quantos foram pelo plano.",
       value: String(completed.length),
       hint: `${noShows} faltas · ${completed.filter((booking) => booking.coveredByPlan).length} pelo plano`,
     },
@@ -300,7 +308,10 @@ export default async function FinancePage({ params, searchParams }: Props) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {kpis.map((kpi) => (
           <article key={kpi.label} className="surface rounded-2xl p-5">
-            <p className="text-sm text-neutral-400">{kpi.label}</p>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm text-neutral-400">{kpi.label}</p>
+              <HelpTip title={kpi.label} text={kpi.help} />
+            </div>
             <p className="mt-2 text-2xl font-black tabular-nums">{kpi.value}</p>
             <p className="mt-1 text-xs text-neutral-500">{kpi.hint}</p>
           </article>
@@ -308,7 +319,13 @@ export default async function FinancePage({ params, searchParams }: Props) {
       </div>
 
       <article className="surface mt-6 rounded-2xl p-6">
-        <h2 className="font-bold">Receita por dia</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-bold">Receita por dia</h2>
+          <HelpTip
+            title="Receita por dia"
+            text="Uma barra para cada dia do período. Ajuda a ver os dias fortes e fracos."
+          />
+        </div>
         <div
           className="mt-5 flex h-40 items-end gap-[3px]"
           role="img"
@@ -337,6 +354,7 @@ export default async function FinancePage({ params, searchParams }: Props) {
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Ranking
           title="Clientes que mais agendam"
+          help="Quem mais marcou horário no período."
           empty="Sem agendamentos no período."
           rows={topVisits.map(([id, count]) => ({
             id,
@@ -347,6 +365,7 @@ export default async function FinancePage({ params, searchParams }: Props) {
         />
         <Ranking
           title="Clientes que mais gastam com avulsos"
+          help="Quem mais pagou serviços por fora do plano."
           empty="Nenhum serviço avulso pago no período."
           rows={topSpend.map(([id, value]) => ({
             id,
@@ -357,6 +376,7 @@ export default async function FinancePage({ params, searchParams }: Props) {
         />
         <Breakdown
           title="Recebido por forma de pagamento"
+          help="Quanto entrou em Pix, cartão, dinheiro e outras formas."
           rows={[...byMethod.entries()].map(([label, value]) => ({
             label,
             value: brl(value),
@@ -365,6 +385,7 @@ export default async function FinancePage({ params, searchParams }: Props) {
         />
         <Breakdown
           title="Assinantes ativos por plano"
+          help="Quantos clientes há em cada plano hoje."
           rows={[...byPlan.entries()].map(([label, value]) => ({
             label,
             value: String(value),
@@ -373,6 +394,7 @@ export default async function FinancePage({ params, searchParams }: Props) {
         />
         <Breakdown
           title="Atendimentos concluídos por profissional"
+          help="Quantos atendimentos cada barbeiro finalizou no período."
           rows={[...byProfessional.entries()]
             .sort((a, b) => b[1] - a[1])
             .map(([label, value]) => ({ label, value: String(value) }))}
@@ -385,16 +407,21 @@ export default async function FinancePage({ params, searchParams }: Props) {
 
 function Ranking({
   title,
+  help,
   rows,
   empty,
 }: {
   title: string;
+  help: string;
   empty: string;
   rows: Array<{ id: string; name: string; detail: string; value: string }>;
 }) {
   return (
     <article className="surface rounded-2xl p-6">
-      <h2 className="font-bold">{title}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-bold">{title}</h2>
+        <HelpTip title={title} text={help} />
+      </div>
       {rows.length === 0 ? (
         <p className="mt-4 text-sm text-neutral-500">{empty}</p>
       ) : (
@@ -421,16 +448,21 @@ function Ranking({
 
 function Breakdown({
   title,
+  help,
   rows,
   empty,
 }: {
   title: string;
+  help: string;
   empty: string;
   rows: Array<{ label: string; value: string }>;
 }) {
   return (
     <article className="surface rounded-2xl p-6">
-      <h2 className="font-bold">{title}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-bold">{title}</h2>
+        <HelpTip title={title} text={help} />
+      </div>
       {rows.length === 0 ? (
         <p className="mt-4 text-sm text-neutral-500">{empty}</p>
       ) : (
