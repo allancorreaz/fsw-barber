@@ -18,7 +18,7 @@ const STATE_LABEL = {
 } as const;
 const STATE_TONE = {
   trial: "text-sky-200",
-  active: "text-[#7ff0e8]",
+  active: "text-[#ededed]",
   grace: "text-amber-100",
   suspended: "text-red-200",
 } as const;
@@ -139,18 +139,18 @@ export default async function AdminPage({
                     min={1}
                     max={24}
                     defaultValue={1}
-                    className="w-16 rounded-lg border border-white/10 bg-[#141d25] px-2 py-1.5"
+                    className="w-16 rounded-lg border border-white/10 bg-[#222222] px-2 py-1.5"
                     aria-label="Meses"
                   />
                   <label className="flex items-center gap-1 text-neutral-400">
                     <input
                       type="checkbox"
                       name="paid"
-                      className="accent-[#00d6ca]"
+                      className="accent-[#d4d4d8]"
                     />{" "}
                     recebi o pagamento
                   </label>
-                  <button className="rounded-lg border border-[#00d6ca]/30 px-3 py-1.5 font-semibold text-[#7ff0e8]">
+                  <button className="rounded-lg border border-[#d4d4d8]/30 px-3 py-1.5 font-semibold text-[#ededed]">
                     Liberar meses
                   </button>
                 </form>

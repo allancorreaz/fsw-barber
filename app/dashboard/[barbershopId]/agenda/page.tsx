@@ -35,7 +35,7 @@ const STATUS_TONE: Record<string, string> = {
   REQUESTED: "bg-amber-300/10 text-amber-100",
   CONFIRMED: "bg-sky-300/10 text-sky-100",
   IN_PROGRESS: "bg-violet-300/10 text-violet-100",
-  COMPLETED: "bg-[#00d6ca]/10 text-[#7ff0e8]",
+  COMPLETED: "bg-[#d4d4d8]/10 text-[#ededed]",
   CANCELLED: "bg-white/5 text-neutral-500",
   NO_SHOW: "bg-red-400/10 text-red-200",
 };
@@ -127,7 +127,7 @@ export default async function AgendaPage({ params, searchParams }: Props) {
         own ? (
           <Link
             href={`/dashboard/${barbershopId}/professionals/${own.id}/schedule`}
-            className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-neutral-200 hover:border-[#00d6ca]/40"
+            className="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-neutral-200 hover:border-[#d4d4d8]/40"
           >
             Minha jornada e folgas
           </Link>
@@ -242,13 +242,13 @@ export default async function AgendaPage({ params, searchParams }: Props) {
                       </p>
                       <p className="mt-1 text-xs">
                         {booking.coveredByPlan ? (
-                          <span className="text-[#7ff0e8]">
+                          <span className="text-[#ededed]">
                             Incluso no plano
                           </span>
                         ) : (
                           <span
                             className={
-                              paid ? "text-[#7ff0e8]" : "text-amber-100"
+                              paid ? "text-[#ededed]" : "text-amber-100"
                             }
                           >
                             Avulso · {brl(booking.priceAtBooking)} ·{" "}
@@ -326,14 +326,14 @@ export default async function AgendaPage({ params, searchParams }: Props) {
                           />
                           <select
                             name="method"
-                            className="rounded-lg border border-white/10 bg-[#141d25] px-2 py-2 text-xs"
+                            className="rounded-lg border border-white/10 bg-[#222222] px-2 py-2 text-xs"
                             aria-label="Forma de pagamento"
                           >
                             <option value="pix">Pix</option>
                             <option value="cartao">Cartão</option>
                             <option value="dinheiro">Dinheiro</option>
                           </select>
-                          <button className="rounded-lg border border-[#00d6ca]/30 px-3 py-2 text-xs font-semibold text-[#7ff0e8] hover:bg-[#00d6ca]/10">
+                          <button className="rounded-lg border border-[#d4d4d8]/30 px-3 py-2 text-xs font-semibold text-[#ededed] hover:bg-[#d4d4d8]/10">
                             Registrar pagamento
                           </button>
                         </form>

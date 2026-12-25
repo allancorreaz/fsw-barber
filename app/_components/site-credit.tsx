@@ -1,11 +1,11 @@
 import Image from "next/image";
 
 const linkClass =
-  "rounded transition hover:text-[#00d6ca] focus-visible:outline-2 focus-visible:outline-[#00d6ca]";
+  "rounded transition hover:text-[#d4d4d8] focus-visible:outline-2 focus-visible:outline-[#d4d4d8]";
 
 export function SiteCredit() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3 border-t border-white/10 bg-[#0c1117] px-4 py-5 text-sm text-neutral-400">
+    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3 border-t border-white/10 bg-[#171717] px-4 py-5 text-sm text-neutral-400">
       <span>Desenvolvido por</span>
       <a
         href="https://contatoallancorrea.com.br"

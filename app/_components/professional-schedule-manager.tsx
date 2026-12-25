@@ -226,7 +226,7 @@ export function ProfessionalScheduleManager({
                     },
                   ])
                 }
-                className="mt-2 text-xs text-[#00d6ca]"
+                className="mt-2 text-xs text-[#d4d4d8]"
               >
                 + Adicionar intervalo
               </button>
@@ -245,7 +245,7 @@ export function ProfessionalScheduleManager({
         )}
         <button
           disabled={saving}
-          className="mt-5 w-full rounded-lg bg-[#00d6ca] px-4 py-3 font-bold text-black disabled:opacity-50"
+          className="mt-5 w-full rounded-lg bg-[#d4d4d8] px-4 py-3 font-bold text-black disabled:opacity-50"
         >
           {saving ? "Salvando..." : "Salvar jornada"}
         </button>

@@ -18,7 +18,7 @@ export default async function BarbershopOnboardingPage() {
         ← Voltar para minha conta
       </Link>
       <section className="surface mt-8 rounded-3xl p-6 sm:p-10">
-        <p className="text-xs font-bold tracking-[0.2em] text-[#00d6ca] uppercase">
+        <p className="text-xs font-bold tracking-[0.2em] text-[#d4d4d8] uppercase">
           Área do proprietário
         </p>
         <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
