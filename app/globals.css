@@ -98,3 +98,12 @@ h3 {
 .uppercase {
   font-family: var(--font-mono);
 }
+
+/* campos visíveis no tema neutro */
+@layer base {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea {
+    border: 1px solid #4a4a4a;
+  }
+}
