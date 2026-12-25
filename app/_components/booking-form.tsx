@@ -1,5 +1,6 @@
 "use client";
 
+import { MAX_DAYS_AHEAD } from "@/app/_lib/booking-rules";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { CalendarDays, CheckCircle2, LoaderCircle } from "lucide-react";
 
@@ -40,6 +41,11 @@ export function BookingForm({
     "idle" | "loading" | "ready" | "error"
   >("idle");
   const minimumDate = new Date().toLocaleDateString("en-CA");
+  const [maximumDate] = useState(() =>
+    new Date(Date.now() + (MAX_DAYS_AHEAD - 1) * 86_400_000).toLocaleDateString(
+      "en-CA",
+    ),
+  );
   const selectedProfessional = professionals.find(
     (professional) => professional.id === professionalId,
   );
@@ -204,6 +210,7 @@ export function BookingForm({
         <input
           type="date"
           min={minimumDate}
+          max={maximumDate}
           value={date}
           onChange={(event) => {
             setDate(event.target.value);

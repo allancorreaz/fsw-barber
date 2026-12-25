@@ -1,6 +1,8 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { FLASH_COOKIE, FLASH_OPTIONS, flashHash } from "@/app/_lib/flash-hash";
 
 export type ActionOutcome =
   string | { message?: string; redirectTo?: string } | void;
@@ -9,7 +11,7 @@ function withParam(path: string, key: string, value: string) {
   const url = new URL(path, "http://local");
   url.searchParams.delete("ok");
   url.searchParams.delete("error");
-  url.searchParams.set(key, value.slice(0, 300));
+  url.searchParams.set(key, value);
   return `${url.pathname}${url.search}`;
 }
 
@@ -23,6 +25,7 @@ export async function runAction(
   fn: () => Promise<ActionOutcome>,
 ) {
   let target: string;
+  let flash: string | null = null;
   try {
     const outcome = await fn();
     if (outcome && typeof outcome === "object" && outcome.redirectTo) {
@@ -32,23 +35,32 @@ export async function runAction(
         typeof outcome === "string"
           ? outcome
           : (outcome?.message ?? "Alterações salvas.");
-      target = withParam(path, "ok", message);
+      flash = message.slice(0, 300);
+      target = withParam(path, "ok", flash);
     }
   } catch (error) {
     console.error("Server action failed:", error);
+    // Erros internos do banco não vão para a tela.
     const message =
-      error instanceof Error && error.message
+      error instanceof Error &&
+      error.message &&
+      !error.name.startsWith("Prisma")
         ? error.message
         : "Não foi possível concluir a operação.";
-    target = withParam(path, "error", message);
+    flash = message.slice(0, 300);
+    target = withParam(path, "error", flash);
   }
+  if (flash)
+    (await cookies()).set(FLASH_COOKIE, flashHash(flash), FLASH_OPTIONS);
   revalidatePath(path.split("?")[0]);
   redirect(target);
 }
 
 export function text(form: FormData, key: string, max = 500) {
   const value = form.get(key);
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
+  return typeof value === "string"
+    ? value.replaceAll("\u0000", "").trim().slice(0, max)
+    : "";
 }
 
 export function money(form: FormData, key: string) {

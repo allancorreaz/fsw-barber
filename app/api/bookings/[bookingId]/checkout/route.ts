@@ -1,3 +1,4 @@
+import { readJson } from "@/app/_lib/body";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/app/_lib/auth";
 import { startServiceCheckout } from "@/app/_lib/checkout";
@@ -11,7 +12,7 @@ export async function POST(request: Request, context: Context) {
     return NextResponse.json({ error: "Entre na sua conta." }, { status: 401 });
   const { bookingId } = await context.params;
   try {
-    const body = (await request.json().catch(() => ({}))) as {
+    const body = (await readJson(request).catch(() => ({}))) as {
       document?: unknown;
     };
     const document =
