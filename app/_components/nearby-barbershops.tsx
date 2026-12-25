@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   AlertCircle,
   Clock3,
@@ -61,7 +61,6 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
   const [message, setMessage] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
   const [source, setSource] = useState("");
-  const autoStarted = useRef(false);
 
   const searchNearby = () => {
     if (!navigator.geolocation) {
@@ -140,18 +139,6 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
     );
   };
 
-  // Se o visitante já autorizou a localização antes, a busca começa sozinha ao abrir a página.
-  useEffect(() => {
-    if (autoStarted.current || !navigator.permissions?.query) return;
-    autoStarted.current = true;
-    navigator.permissions
-      .query({ name: "geolocation" })
-      .then((permission) => {
-        if (permission.state === "granted") searchNearby();
-      })
-      .catch(() => undefined);
-  }, []);
-
   return (
     <section
       className="py-14 md:py-16"
@@ -199,7 +186,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
             <MapPin size={18} className="mt-0.5 shrink-0 text-[#00d6ca]" />
             <p className="text-xs leading-5 text-neutral-400">
               Ao clicar, o navegador solicitará sua autorização. As coordenadas
-              serão enviadas ao serviço OpenStreetMap/Overpass para realizar a
+              serão enviadas ao Google Maps ou ao OpenStreetMap para realizar a
               busca e não serão salvas no seu cadastro.
             </p>
           </div>

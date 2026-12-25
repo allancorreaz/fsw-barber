@@ -13,6 +13,8 @@ type NavKey =
   | "team"
   | "plans"
   | "subscribers"
+  | "sales"
+  | "products"
   | "finance"
   | "settings"
   | "billing";
@@ -57,6 +59,18 @@ const NAV: Array<{
     key: "professionals",
     label: "Profissionais",
     path: "/professionals",
+    roles: ["OWNER", "MANAGER"],
+  },
+  {
+    key: "sales",
+    label: "Vendas",
+    path: "/sales",
+    roles: ["OWNER", "MANAGER", "RECEPTIONIST"],
+  },
+  {
+    key: "products",
+    label: "Estoque",
+    path: "/products",
     roles: ["OWNER", "MANAGER"],
   },
   { key: "team", label: "Acessos", path: "/team", roles: ["OWNER", "MANAGER"] },
