@@ -47,10 +47,15 @@ export default async function BillingPage({ params, searchParams }: Props) {
   const isOwner = ctx.roles.includes("OWNER");
 
   // Volta do checkout: confere o status direto no gateway (complementa o webhook).
-  if (isOwner && (query.retorno || (query.pagamento && query.payment_id))) {
+  if (isOwner && (query.retorno || query.pagamento)) {
     try {
       if (query.retorno) await syncSaasSubscription(barbershopId);
-      if (query.pagamento && query.payment_id)
+      if (
+        query.pagamento &&
+        (await db.billingPayment.count({
+          where: { id: query.pagamento, barbershopId },
+        }))
+      )
         await confirmReturnedPayment(query.pagamento, query.payment_id);
       ctx = { ...ctx, access: await getPlatformAccess(barbershopId) };
     } catch (error) {
@@ -67,8 +72,10 @@ export default async function BillingPage({ params, searchParams }: Props) {
   });
   const configured = isPlatformBillingConfigured();
   const needsDocument = getPaymentProvider().requiresPayerDocument;
+  // Só consideramos o cartão cadastrado depois de um pagamento confirmado: a simples
+  // criação da fatura não garante que o dono concluiu o checkout.
   const cardRegistered =
-    Boolean(sub.gatewaySubscriptionId) && sub.status !== "CANCELLED";
+    Boolean(sub.gatewaySubscriptionId) && sub.status === "ACTIVE";
   const info = STATE_TEXT[access.state];
 
   return (

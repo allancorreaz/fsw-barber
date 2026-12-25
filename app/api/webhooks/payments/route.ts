@@ -27,22 +27,22 @@ export async function POST(request: Request) {
       { status: 401 },
     );
 
-  // Registro para auditoria. Evento repetido não gera erro e é processado de novo (as funções são idempotentes).
-  await db.gatewayWebhookEvent.createMany({
-    data: [
-      {
-        gateway: provider.id,
-        eventId: event.eventId,
-        eventType: event.kind,
-        payload: event.raw as Prisma.InputJsonValue,
-      },
-    ],
-    skipDuplicates: true,
-  });
-
   try {
     const merchant = await merchantForWebhook(event.merchantUserId);
     if (!merchant) return NextResponse.json({ ignored: true });
+
+    // Registro para auditoria. Evento repetido não gera erro e é processado de novo (as funções são idempotentes).
+    await db.gatewayWebhookEvent.createMany({
+      data: [
+        {
+          gateway: provider.id,
+          eventId: event.eventId,
+          eventType: event.kind,
+          payload: event.raw as Prisma.InputJsonValue,
+        },
+      ],
+      skipDuplicates: true,
+    });
 
     const owner = merchant.barbershopId;
     if (event.kind === "recurring") {

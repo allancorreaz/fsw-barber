@@ -2,7 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { runAction, text } from "@/app/_lib/actions";
-import { getCurrentUser } from "@/app/_lib/auth";
+import {
+  createUserSession,
+  getCurrentUser,
+  hashPassword,
+  verifyPassword,
+} from "@/app/_lib/auth";
+import { isStrongPassword, PASSWORD_HINT } from "@/app/_lib/password";
 import {
   cancelConsumerSubscription,
   startServiceCheckout,
@@ -90,5 +96,32 @@ export async function reviewBooking(form: FormData) {
       },
     });
     return "Obrigado pela avaliação!";
+  });
+}
+
+export async function changePassword(form: FormData) {
+  const user = await requireUser();
+  await runAction(PATH, async () => {
+    const current = String(form.get("current") ?? "");
+    const next = String(form.get("password") ?? "");
+    const stored = await db.user.findUnique({
+      where: { id: user.id },
+      select: { passwordHash: true },
+    });
+    if (
+      !stored?.passwordHash ||
+      current.length > 128 ||
+      !(await verifyPassword(current, stored.passwordHash))
+    )
+      throw new Error("A senha atual não confere.");
+    if (!isStrongPassword(next)) throw new Error(PASSWORD_HINT);
+    await db.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await hashPassword(next) },
+    });
+    // Derruba todas as sessões e abre uma nova só neste aparelho.
+    await db.session.deleteMany({ where: { userId: user.id } });
+    await createUserSession(user.id);
+    return "Senha alterada. Os outros aparelhos foram desconectados.";
   });
 }
