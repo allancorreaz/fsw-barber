@@ -176,6 +176,7 @@ export async function activateManualConsumerSubscription(input: {
   userId: string;
   planId: string;
   months: number;
+  method?: string;
 }) {
   return db.$transaction(async (tx) => {
     const plan = await tx.consumerPlan.findFirst({
@@ -220,7 +221,7 @@ export async function activateManualConsumerSubscription(input: {
         purpose: "CONSUMER_PLAN",
         status: "CONFIRMED",
         amount: Number(plan.price) * input.months,
-        method: "presencial",
+        method: input.method ?? "presencial",
         description: `${plan.name} · ${input.months} ${input.months === 1 ? "mês" : "meses"} (registro manual)`,
         gateway: "manual",
         consumerSubscriptionId: sub.id,

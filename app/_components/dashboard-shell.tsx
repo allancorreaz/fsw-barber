@@ -20,6 +20,7 @@ type NavKey =
   | "products"
   | "finance"
   | "import"
+  | "cash"
   | "settings"
   | "billing";
 
@@ -72,6 +73,12 @@ const NAV: Array<{
     roles: ["OWNER", "MANAGER", "RECEPTIONIST"],
   },
   {
+    key: "cash",
+    label: "Caixa",
+    path: "/cash",
+    roles: ["OWNER", "MANAGER", "RECEPTIONIST"],
+  },
+  {
     key: "products",
     label: "Estoque",
     path: "/products",
@@ -86,7 +93,7 @@ const NAV: Array<{
   },
   {
     key: "import",
-    label: "Importar",
+    label: "Dados",
     path: "/import",
     roles: ["OWNER", "MANAGER"],
   },
@@ -120,7 +127,8 @@ const HELP: Record<NavKey, string> = {
   finance:
     "Quanto entrou no período, por forma de pagamento, por dia e por cliente.",
   import:
-    "Cadastre vários itens de uma vez com um arquivo do Excel, ou abra uma demonstração já preenchida.",
+    "Importe e exporte os dados em planilha, ou abra uma demonstração já preenchida.",
+  cash: "O dinheiro da gaveta: abertura com troco, entradas, saídas e conferência no fechamento.",
   settings:
     "Dados e localização da barbearia e a conta que recebe os pagamentos dos clientes.",
   billing:

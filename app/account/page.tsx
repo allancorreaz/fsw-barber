@@ -1,4 +1,5 @@
 import { purgeExpiredDemos } from "@/app/_lib/demo";
+import { CalendarLink } from "@/app/_components/calendar-link";
 import { CpfInput } from "@/app/_components/cpf-input";
 import { getPaymentProvider, hasOnlinePayments } from "@/app/_lib/payments";
 import Link from "next/link";
@@ -244,7 +245,13 @@ export default async function AccountPage({ searchParams }: Props) {
                       </div>
                     </form>
                   )}
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href={`/api/calendar/booking/${booking.id}`}
+                      className="rounded-lg border border-white/10 px-3 py-2 text-xs text-neutral-300 hover:text-white"
+                    >
+                      Calendário
+                    </a>
                     {due && hasOnlinePayments(booking.barbershop) && (
                       <form
                         action={payMyBooking}
@@ -289,6 +296,15 @@ export default async function AccountPage({ searchParams }: Props) {
             })}
           </ul>
         )}
+
+        <div className="mt-8">
+          <CalendarLink
+            kind="user"
+            id={user.id}
+            returnTo="/account"
+            title="Meus horários no calendário"
+          />
+        </div>
 
         {toReview.length > 0 && (
           <>

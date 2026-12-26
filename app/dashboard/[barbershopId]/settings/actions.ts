@@ -11,6 +11,8 @@ import {
   verifyAsaasApiKey,
 } from "@/app/_lib/payments/asaas";
 import { db } from "@/app/_lib/prisma";
+import { sendMail, verifyBrevoKey } from "@/app/_lib/receipt";
+import { receiptHtml } from "@/app/_lib/receipt-format";
 
 function coordinate(value: string, min: number, max: number) {
   if (!value) return null;
@@ -189,5 +191,59 @@ export async function saveBookingRules(barbershopId: string, form: FormData) {
       },
     });
     return "Regras salvas.";
+  });
+}
+
+export async function saveReceiptSettings(
+  barbershopId: string,
+  form: FormData,
+) {
+  await runAction(`/dashboard/${barbershopId}/settings`, async () => {
+    const { user } = await assertBarbershopRole(barbershopId, OWNER_ONLY, {
+      allowSuspended: true,
+    });
+    const shop = await db.barbershop.findUniqueOrThrow({
+      where: { id: barbershopId },
+    });
+    if (form.get("intent") === "disconnect") {
+      await db.barbershop.update({
+        where: { id: barbershopId },
+        data: { brevoKeyEnc: null, receiptEnabled: false },
+      });
+      return "E-mail desconectado.";
+    }
+    const apiKey = text(form, "brevoKey", 200);
+    const receiptSenderEmail = text(form, "senderEmail", 254).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(receiptSenderEmail))
+      throw new Error("Informe o e-mail remetente verificado na Brevo.");
+    if (apiKey) await verifyBrevoKey(apiKey);
+    else if (!shop.brevoKeyEnc)
+      throw new Error("Cole a chave de API da Brevo.");
+    const data = {
+      receiptSenderEmail,
+      receiptSenderName: text(form, "senderName", 80) || shop.name,
+      receiptMessage: text(form, "message", 500) || null,
+      receiptEnabled: form.get("enabled") === "on",
+      brevoKeyEnc: apiKey ? encrypt(apiKey) : shop.brevoKeyEnc,
+    };
+    await db.barbershop.update({ where: { id: barbershopId }, data });
+    if (form.get("intent") !== "test") return "Comprovante configurado.";
+    // O teste só vai para o e-mail de quem está configurando.
+    await sendMail(
+      data,
+      { email: user.email, name: user.name },
+      `Teste · ${shop.name}`,
+      receiptHtml({
+        shop: shop.name,
+        address: shop.address,
+        client: user.name,
+        message: data.receiptMessage,
+        lines: [
+          ["Serviço", "Corte de teste"],
+          ["Valor", "R$ 40,00"],
+        ],
+      }),
+    );
+    return `E-mail de teste enviado para ${user.email}. Confira também o spam.`;
   });
 }

@@ -7,6 +7,11 @@ export const IMPORT_TYPES = [
   "produtos",
   "insumos",
   "planos",
+  "folgas",
+  "liberacao",
+  "entradas",
+  "assinantes",
+  "caixa",
 ] as const;
 export type ImportType = (typeof IMPORT_TYPES)[number];
 
@@ -122,6 +127,39 @@ export const TEMPLATES: Record<ImportType, Template> = {
       ],
     ],
   },
+  folgas: {
+    label: "Folgas e bloqueios",
+    hint: "Datas como 31/12/2030 08:00.",
+    columns: ["profissional", "inicio", "fim", "motivo"],
+    rows: [["João Silva", "24/12/2030 08:00", "26/12/2030 19:00", "Natal"]],
+  },
+  liberacao: {
+    label: "Horários liberados na agenda",
+    hint: "Dia como 31/12/2030. Uma linha por período.",
+    columns: ["profissional", "dia", "inicio", "fim"],
+    rows: [
+      ["João Silva", "02/01/2030", "09:00", "12:00"],
+      ["Pedro Santos", "02/01/2030", "13:00", "19:00"],
+    ],
+  },
+  entradas: {
+    label: "Entradas de estoque (compras)",
+    hint: "Cada linha soma no estoque. Não envie o mesmo arquivo duas vezes.",
+    columns: ["produto", "quantidade", "observacao"],
+    rows: [["Pomada modeladora", "10", "Compra do mês"]],
+  },
+  assinantes: {
+    label: "Assinaturas pagas no balcão",
+    hint: "O cliente precisa já ter conta. Quem já tem assinatura ativa é ignorado.",
+    columns: ["email", "plano", "meses"],
+    rows: [["cliente@exemplo.com", "Cabelo em dia", "1"]],
+  },
+  caixa: {
+    label: "Lançamentos do caixa",
+    hint: "Tipo: entrada ou saida. Precisa de um caixa aberto.",
+    columns: ["tipo", "valor", "descricao"],
+    rows: [["saida", "25,00", "Compra de café"]],
+  },
 };
 
 export function isImportType(value: string): value is ImportType {
@@ -134,6 +172,17 @@ export function templateCsv(type: ImportType) {
   const cell = (value: string) =>
     /[";\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
   return `\uFEFF${[columns, ...rows].map((r) => r.map(cell).join(";")).join("\r\n")}\r\n`;
+}
+
+/** "31/12/2030" ou "2030-12-31" vira "2030-12-31". Null se não existir. */
+export function parseDay(value: string) {
+  const br = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  const day = br ? `${br[3]}-${br[2]}-${br[1]}` : value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const date = new Date(`${day}T12:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day)
+    ? day
+    : null;
 }
 
 /** UTF-8, ou Windows-1252 (o "CSV" comum do Excel no Brasil). */

@@ -117,7 +117,8 @@ export async function createDemo(userId: string) {
       await ensureSaasSubscription(barbershopId, tx);
 
       // Os mesmos arquivos de modelo que o usuário pode baixar.
-      for (const type of IMPORT_TYPES)
+      // Só os seis de cadastro: os demais dependem de contas e caixa reais.
+      for (const type of IMPORT_TYPES.slice(0, 6))
         await importRows(
           { tx, barbershopId, userId },
           type,
@@ -252,6 +253,22 @@ export async function createDemo(userId: string) {
           userId: sub.userId,
           paidAt: sub.currentPeriodStart,
         });
+      await tx.cashSession.create({
+        data: {
+          barbershopId,
+          openedById: userId,
+          openingAmount: 100,
+          openedAt: at(0, "08:30"),
+          entries: {
+            create: {
+              type: "SAIDA",
+              amount: 25,
+              description: "Café e copos",
+              userId,
+            },
+          },
+        },
+      });
       await tx.booking.createMany({ data: bookings });
       await tx.billingPayment.createMany({ data: payments });
 

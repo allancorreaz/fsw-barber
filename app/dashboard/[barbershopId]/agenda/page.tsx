@@ -19,7 +19,8 @@ import {
 import { db } from "@/app/_lib/prisma";
 import { expireStaleRequests } from "@/app/_lib/booking-policy";
 import { Waitlist } from "@/app/_components/waitlist";
-import { markServicePaid, updateBookingStatus } from "./actions";
+import { markServicePaid, resendReceipt, updateBookingStatus } from "./actions";
+import { CalendarLink } from "@/app/_components/calendar-link";
 
 export const dynamic = "force-dynamic";
 
@@ -296,6 +297,32 @@ export default async function AgendaPage({ params, searchParams }: Props) {
                   </p>
                 )}
 
+                {booking.status === "COMPLETED" &&
+                  ctx.barbershop.brevoKeyEnc &&
+                  !ctx.barbershop.demoExpiresAt && (
+                    <form
+                      action={resendReceipt.bind(null, barbershopId, returnTo)}
+                      className="mt-3 flex items-center gap-3 text-xs"
+                    >
+                      <input
+                        type="hidden"
+                        name="bookingId"
+                        value={booking.id}
+                      />
+                      <button className="font-semibold underline">
+                        {booking.receiptSentAt
+                          ? "Reenviar comprovante"
+                          : "Enviar comprovante"}
+                      </button>
+                    </form>
+                  )}
+                <a
+                  href={`/api/calendar/booking/${booking.id}`}
+                  className="mt-3 inline-block text-xs text-neutral-400 underline"
+                >
+                  Adicionar ao calendário
+                </a>
+
                 {(open ||
                   (!booking.coveredByPlan &&
                     !paid &&
@@ -375,6 +402,16 @@ export default async function AgendaPage({ params, searchParams }: Props) {
             );
           })}
         </ul>
+      )}
+      {mine && (
+        <div className="mt-8">
+          <CalendarLink
+            kind="professional"
+            id={mine.id}
+            returnTo={base}
+            title="Minha agenda no celular"
+          />
+        </div>
       )}
     </DashboardShell>
   );

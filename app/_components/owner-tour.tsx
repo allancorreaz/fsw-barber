@@ -31,7 +31,7 @@ const STEPS = [
   },
   {
     title: "5. No dia a dia",
-    text: "Abra Abrir agenda para clientes e toque em Abrir agenda. Em cada atendimento: Confirmar, Iniciar e Concluir.",
+    text: "Abra Abrir agenda para clientes e toque em Abrir agenda. Em cada atendimento: Confirmar, Iniciar e Concluir. Na aba Caixa, abra e feche o dia.",
     path: "/agenda",
   },
 ];

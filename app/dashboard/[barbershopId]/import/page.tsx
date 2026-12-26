@@ -2,6 +2,7 @@ import { DashboardShell } from "@/app/_components/dashboard-shell";
 import { Flash } from "@/app/_components/flash";
 import { MANAGEMENT, requireDashboard } from "@/app/_lib/access";
 import { DEMO_HOURS } from "@/app/_lib/demo";
+import { EXPORTS } from "@/app/_lib/export";
 import { IMPORT_TYPES, TEMPLATES } from "@/app/_lib/import-format";
 import { importData, startDemo } from "./actions";
 
@@ -23,8 +24,8 @@ export default async function Page({ params, searchParams }: Props) {
       userName={ctx.user.name}
       access={ctx.access}
       active="import"
-      title="Importar dados"
-      description="Baixe o modelo, preencha no Excel, salve como CSV e envie."
+      title="Importar e exportar"
+      description="Planilhas CSV, que abrem no Excel."
     >
       <Flash ok={flash.ok} error={flash.error} />
 
@@ -45,9 +46,32 @@ export default async function Page({ params, searchParams }: Props) {
         </form>
       )}
 
+      <section className="surface mb-8 rounded-2xl p-6">
+        <h2 className="text-lg font-bold">Exportar</h2>
+        <p className="mt-1 text-sm text-neutral-400">
+          Baixe uma cópia dos seus dados. Guarde com cuidado: há nomes e e-mails
+          de clientes.
+        </p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {EXPORTS.map((item) => (
+            <li key={item.type}>
+              <a
+                href={`/api/export/${barbershopId}/${item.type}`}
+                download
+                className="inline-block rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <h2 className="mb-2 text-lg font-bold">Importar</h2>
       <p className="mb-4 text-sm text-neutral-400">
-        Importe nesta ordem. Nomes já cadastrados são ignorados, e se uma linha
-        tiver erro nada é gravado.
+        Baixe o modelo, preencha no Excel, salve como CSV e envie. Importe nesta
+        ordem. Nomes já cadastrados são ignorados, e se uma linha tiver erro
+        nada é gravado.
       </p>
       <ol className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {IMPORT_TYPES.map((type, index) => (

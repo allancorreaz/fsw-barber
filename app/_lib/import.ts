@@ -1,11 +1,13 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import {
+  parseDay,
   parseNumber,
   TEMPLATES,
   type ImportType,
   type Row,
 } from "@/app/_lib/import-format";
+import { localDateKey } from "@/app/_lib/format";
 
 type Tx = Prisma.TransactionClient;
 type Context = { tx: Tx; barbershopId: string; userId: string };
@@ -252,7 +254,168 @@ const importers: Record<ImportType, Importer> = {
       });
     });
   },
+
+  async folgas({ tx, barbershopId }, rows) {
+    const professionals = await tx.professional.findMany({
+      where: { barbershopId },
+    });
+    let created = 0;
+    for (const row of rows) {
+      const professionalId = find(
+        row,
+        professionals,
+        row.values.profissional,
+        "Profissional",
+      ).id;
+      const startsAt = dateTime(row, "inicio");
+      const endsAt = dateTime(row, "fim");
+      if (endsAt <= startsAt) fail(row, "o fim precisa ser depois do início.");
+      const data = { professionalId, startsAt, endsAt };
+      if (await tx.professionalTimeOff.findFirst({ where: data })) continue;
+      await tx.professionalTimeOff.create({
+        data: { ...data, reason: row.values.motivo.slice(0, 200) || null },
+      });
+      created++;
+    }
+    return { created, skipped: rows.length - created };
+  },
+
+  async liberacao({ tx, barbershopId }, rows) {
+    const professionals = await tx.professional.findMany({
+      where: { barbershopId },
+    });
+    const data = rows.map((row) => {
+      const professionalId = find(
+        row,
+        professionals,
+        row.values.profissional,
+        "Profissional",
+      ).id;
+      const day = parseDay(row.values.dia);
+      const { inicio: startTime, fim: endTime } = row.values;
+      if (!day || day < localDateKey())
+        fail(row, "informe um dia válido, de hoje em diante.");
+      if (!TIME.test(startTime) || !TIME.test(endTime) || startTime >= endTime)
+        fail(row, "use horários como 09:00, com início antes do fim.");
+      return { professionalId, day, startTime, endTime };
+    });
+    const { count } = await tx.agendaRelease.createMany({
+      data,
+      skipDuplicates: true,
+    });
+    return { created: count, skipped: rows.length - count };
+  },
+
+  async entradas({ tx, barbershopId, userId }, rows) {
+    const products = await tx.product.findMany({ where: { barbershopId } });
+    for (const row of rows) {
+      const product = find(row, products, row.values.produto, "Produto");
+      const quantity = number(row, "quantidade", 100_000);
+      if (quantity <= 0) fail(row, "a quantidade deve ser maior que zero.");
+      await tx.product.update({
+        where: { id: product.id },
+        data: { stock: { increment: quantity } },
+      });
+      await tx.stockMovement.create({
+        data: {
+          productId: product.id,
+          type: "PURCHASE",
+          quantity,
+          note: row.values.observacao.slice(0, 200) || null,
+          userId,
+        },
+      });
+    }
+    return { created: rows.length, skipped: 0 };
+  },
+
+  async assinantes({ tx, barbershopId }, rows) {
+    const plans = await tx.consumerPlan.findMany({ where: { barbershopId } });
+    let created = 0;
+    for (const row of rows) {
+      const plan = find(row, plans, row.values.plano, "Plano");
+      const months = number(row, "meses", 12, 1);
+      if (!Number.isInteger(months) || months < 1)
+        fail(row, "meses: de 1 a 12.");
+      const user = await tx.user.findUnique({
+        where: { email: row.values.email.toLowerCase() },
+      });
+      if (!user)
+        fail(row, "não há conta com esse e-mail. O cliente precisa criar.");
+      const now = new Date();
+      const active = await tx.consumerSubscription.findFirst({
+        where: {
+          barbershopId,
+          userId: user.id,
+          status: "ACTIVE",
+          currentPeriodEnd: { gt: now },
+        },
+      });
+      if (active) continue;
+      const end = new Date(now);
+      end.setMonth(end.getMonth() + months);
+      const subscription = await tx.consumerSubscription.create({
+        data: {
+          barbershopId,
+          userId: user.id,
+          planId: plan.id,
+          status: "ACTIVE",
+          amount: plan.price,
+          gateway: "manual",
+          currentPeriodStart: now,
+          currentPeriodEnd: end,
+        },
+      });
+      await tx.billingPayment.create({
+        data: {
+          purpose: "CONSUMER_PLAN",
+          status: "CONFIRMED",
+          amount: Number(plan.price) * months,
+          method: "presencial",
+          gateway: "manual",
+          description: plan.name,
+          consumerSubscriptionId: subscription.id,
+          barbershopId,
+          userId: user.id,
+          paidAt: now,
+        },
+      });
+      created++;
+    }
+    return { created, skipped: rows.length - created };
+  },
+
+  async caixa({ tx, barbershopId, userId }, rows) {
+    const session = await tx.cashSession.findFirst({
+      where: { barbershopId, closedAt: null },
+    });
+    if (!session) throw new Error("Abra o caixa antes de importar.");
+    await tx.cashEntry.createMany({
+      data: rows.map((row) => {
+        const type = key(row.values.tipo).replace("í", "i");
+        if (type !== "entrada" && type !== "saida")
+          fail(row, 'tipo deve ser "entrada" ou "saida".');
+        const amount = number(row, "valor", 100_000);
+        if (amount <= 0) fail(row, "o valor deve ser maior que zero.");
+        return {
+          sessionId: session.id,
+          type: type.toUpperCase(),
+          amount,
+          description: name(row, "descricao", 120),
+          userId,
+        };
+      }),
+    });
+    return { created: rows.length, skipped: 0 };
+  },
 };
+
+function dateTime(row: Row, column: string) {
+  const [date, time = ""] = row.values[column].split(/[ T]+/);
+  const day = parseDay(date);
+  if (!day || !TIME.test(time)) fail(row, `"${column}" como 31/12/2030 08:00.`);
+  return new Date(`${day}T${time}:00-03:00`);
+}
 
 /** Use dentro de uma transação: se uma linha falhar, nada é gravado. */
 export async function importRows(

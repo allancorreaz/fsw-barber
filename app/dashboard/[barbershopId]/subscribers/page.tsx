@@ -102,7 +102,7 @@ export default async function SubscribersPage({ params, searchParams }: Props) {
           </p>
           <form
             action={addManualSubscriber.bind(null, barbershopId)}
-            className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_120px_auto] sm:items-end"
+            className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_90px_130px_auto] sm:items-end"
           >
             <label className="text-sm">
               E-mail do cliente
@@ -134,6 +134,14 @@ export default async function SubscribersPage({ params, searchParams }: Props) {
                 required
                 className={`${inputClass} mt-1`}
               />
+            </label>
+            <label className="text-sm">
+              Pagou com
+              <select name="method" className={`${inputClass} mt-1`}>
+                <option value="pix">Pix</option>
+                <option value="dinheiro">Dinheiro</option>
+                <option value="cartao">Cartão</option>
+              </select>
             </label>
             <button className="accent-button rounded-xl px-4 py-2.5 text-sm font-bold">
               Ativar

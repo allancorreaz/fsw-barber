@@ -11,6 +11,7 @@ import {
 import { blockedByNoShow, freeSlots } from "@/app/_lib/booking-policy";
 import { OPEN_BOOKING_TOLERANCE_MS } from "@/app/_lib/booking-rules";
 import { localDateKey } from "@/app/_lib/format";
+import { sendReceipt } from "@/app/_lib/receipt";
 import { db } from "@/app/_lib/prisma";
 
 const TRANSITIONS: Record<
@@ -100,6 +101,19 @@ export async function updateBookingStatus(
       if (transition.to === "COMPLETED")
         await consumeSupplies(tx, booking, user.id);
     });
+    if (transition.to === "COMPLETED") {
+      const shop = await db.barbershop.findUnique({
+        where: { id: barbershopId },
+        select: { receiptEnabled: true, demoExpiresAt: true },
+      });
+      // Falha no e-mail não desfaz a conclusão do atendimento.
+      if (shop?.receiptEnabled && !shop.demoExpiresAt)
+        return sendReceipt(barbershopId, booking.id).then(
+          () => `${transition.message} Comprovante enviado.`,
+          (error: Error) =>
+            `${transition.message} Comprovante não enviado: ${error.message}`,
+        );
+    }
     return transition.message;
   });
 }
@@ -148,6 +162,21 @@ export async function markServicePaid(
         },
       });
     return "Pagamento registrado.";
+  });
+}
+
+export async function resendReceipt(
+  barbershopId: string,
+  returnTo: string,
+  form: FormData,
+) {
+  await runAction(returnTo, async () => {
+    const booking = await loadScopedBooking(
+      barbershopId,
+      text(form, "bookingId", 60),
+    );
+    await sendReceipt(barbershopId, booking.id);
+    return "Comprovante enviado.";
   });
 }
 
