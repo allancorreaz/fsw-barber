@@ -2,6 +2,8 @@ ALTER TABLE "Barbershop" ADD COLUMN "minNoticeMinutes" INTEGER NOT NULL DEFAULT 
 ADD COLUMN "noShowLimit" INTEGER NOT NULL DEFAULT 2,
 ADD COLUMN "requestExpiryHours" INTEGER NOT NULL DEFAULT 24;
 
+ALTER TABLE "Booking" ADD COLUMN "offeredAt" TIMESTAMP(3);
+
 CREATE TABLE "NoShowReset" (
     "id" TEXT NOT NULL,
     "barbershopId" TEXT NOT NULL,
@@ -16,6 +18,7 @@ CREATE TABLE "WaitlistEntry" (
     "id" TEXT NOT NULL,
     "barbershopId" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
+    "serviceId" TEXT NOT NULL,
     "day" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "WaitlistEntry_pkey" PRIMARY KEY ("id")

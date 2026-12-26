@@ -306,6 +306,7 @@ model Booking {
   professional    Professional?     @relation(fields: [professionalId], references: [id], onDelete: SetNull)
   date            DateTime
   status          BookingStatus     @default(REQUESTED)
+  offeredAt       DateTime?
   priceAtBooking  Decimal?          @db.Decimal(10, 2)
   durationMinutes Int?
   customerNotes   String?
@@ -583,6 +584,7 @@ model WaitlistEntry {
   id           String     @id @default(uuid())
   barbershopId String
   userId       String
+  serviceId    String
   day          String
   createdAt    DateTime   @default(now())
   barbershop   Barbershop @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
