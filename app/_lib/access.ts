@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUser, requireBarbershopRole } from "@/app/_lib/auth";
 import { getPlatformAccess } from "@/app/_lib/billing";
 import { platformAdminEmails } from "@/app/_lib/config";
+import { deleteDemo } from "@/app/_lib/demo";
 import { db } from "@/app/_lib/prisma";
 
 export const ALL_STAFF: MemberRole[] = [
@@ -41,6 +42,10 @@ export async function requireDashboard(
     where: { id: barbershopId },
   });
   if (!barbershop) notFound();
+  if (barbershop.demoExpiresAt && barbershop.demoExpiresAt < new Date()) {
+    await deleteDemo(barbershopId);
+    redirect("/account");
+  }
 
   const access = await getPlatformAccess(barbershopId);
   if (access.state === "suspended" && !options.allowSuspended)

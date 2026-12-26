@@ -45,7 +45,7 @@ export function HelpTip({
             href={`/ajuda#${topic}`}
             className="text-sm font-semibold text-neutral-200 underline underline-offset-4"
           >
-            Saiba mais
+            Ver passo a passo
           </Link>
         </div>
       </div>

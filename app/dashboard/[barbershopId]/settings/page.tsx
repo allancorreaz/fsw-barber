@@ -1,3 +1,4 @@
+import { ReceiptSettings } from "@/app/_components/receipt-settings";
 import { HelpTip } from "@/app/_components/help-tip";
 import {
   DashboardShell,
@@ -211,6 +212,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
         </section>
       )}
 
+      <ReceiptSettings barbershopId={barbershopId} shop={shop} />
       <form
         action={updateBarbershopSettings.bind(null, barbershopId)}
         className="surface mt-6 grid gap-4 rounded-2xl p-6 sm:grid-cols-2"

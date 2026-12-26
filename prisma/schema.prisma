@@ -74,6 +74,8 @@ model User {
   extraPasses   ExtraBookingPass[]
   noShowResets  NoShowReset[]
   waitlist      WaitlistEntry[]
+  // Link secreto da agenda para o calendário do celular.
+  calendarToken String?            @unique
 }
 
 model Account {
@@ -145,6 +147,15 @@ model Barbershop {
   minNoticeMinutes   Int             @default(60)
   noShowLimit        Int             @default(2)
   requestExpiryHours Int             @default(24)
+  // Preenchido só na barbearia de demonstração: depois desta data ela é apagada.
+  demoExpiresAt      DateTime?
+  // Comprovante por e-mail, enviado pela conta Brevo da própria barbearia.
+  receiptEnabled     Boolean         @default(false)
+  receiptSenderName  String?
+  receiptSenderEmail String?
+  receiptMessage     String?
+  brevoKeyEnc        String?         @db.Text
+  cashSessions       CashSession[]
   noShowResets       NoShowReset[]
   waitlist           WaitlistEntry[]
 }
@@ -230,6 +241,7 @@ model Professional {
   workingHours ProfessionalWorkingHour[]
   timeOff      ProfessionalTimeOff[]
   releases     AgendaRelease[]
+  calendarToken String?            @unique
   bookings     Booking[]
 
   @@index([barbershopId, active])
@@ -307,6 +319,7 @@ model Booking {
   date            DateTime
   status          BookingStatus     @default(REQUESTED)
   offeredAt       DateTime?
+  receiptSentAt   DateTime?
   priceAtBooking  Decimal?          @db.Decimal(10, 2)
   durationMinutes Int?
   customerNotes   String?
@@ -591,4 +604,36 @@ model WaitlistEntry {
   user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([barbershopId, userId, day])
+}
+
+/// Um caixa por vez: abre com o troco, fecha com a contagem.
+model CashSession {
+  id             String      @id @default(uuid())
+  barbershopId   String
+  openedById     String
+  openedAt       DateTime    @default(now())
+  openingAmount  Decimal     @db.Decimal(10, 2)
+  closedAt       DateTime?
+  closedById     String?
+  expectedAmount Decimal?    @db.Decimal(10, 2)
+  countedAmount  Decimal?    @db.Decimal(10, 2)
+  note           String?
+  barbershop     Barbershop  @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
+  entries        CashEntry[]
+
+  @@index([barbershopId, openedAt])
+}
+
+/// Dinheiro que entrou ou saiu da gaveta fora das vendas e serviços.
+model CashEntry {
+  id          String      @id @default(uuid())
+  sessionId   String
+  type        String // "ENTRADA" ou "SAIDA"
+  amount      Decimal     @db.Decimal(10, 2)
+  description String
+  userId      String
+  createdAt   DateTime    @default(now())
+  session     CashSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
 }

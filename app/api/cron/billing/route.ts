@@ -4,6 +4,7 @@ import {
   syncConsumerSubscription,
   syncSaasSubscription,
 } from "@/app/_lib/checkout";
+import { purgeExpiredDemos } from "@/app/_lib/demo";
 import { db } from "@/app/_lib/prisma";
 
 export const maxDuration = 60;
@@ -53,5 +54,6 @@ export async function GET(request: Request) {
       .catch((error) => console.error("cron plan", item.id, error));
 
   const result = await runBillingMaintenance();
-  return NextResponse.json({ synced, ...result });
+  const demosRemoved = await purgeExpiredDemos();
+  return NextResponse.json({ synced, demosRemoved, ...result });
 }

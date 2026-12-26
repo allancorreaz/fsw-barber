@@ -17,7 +17,7 @@ export default function HelpCenterPage() {
         Central de ajuda
       </h1>
       <p className="mt-3 leading-7 text-neutral-300">
-        Escolha um assunto para ver como funciona.
+        Escolha um assunto para ver o passo a passo.
       </p>
 
       <nav aria-label="Assuntos" className="mt-6 flex flex-wrap gap-2">
@@ -46,11 +46,12 @@ export default function HelpCenterPage() {
             <p className="mt-3 text-sm leading-6 text-neutral-300">
               {topic.summary}
             </p>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-neutral-400">
+            <p className="mt-4 text-sm font-bold">Como fazer</p>
+            <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-6 text-neutral-400">
               {topic.steps.map((step) => (
                 <li key={step}>{step}</li>
               ))}
-            </ul>
+            </ol>
           </section>
         ))}
       </div>

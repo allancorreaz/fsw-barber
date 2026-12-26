@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { CalendarLink } from "@/app/_components/calendar-link";
+import { Flash } from "@/app/_components/flash";
 import { ProfessionalScheduleManager } from "@/app/_components/professional-schedule-manager";
 import { requireBarbershopRole } from "@/app/_lib/auth";
 import { db } from "@/app/_lib/prisma";
@@ -7,9 +9,14 @@ import { db } from "@/app/_lib/prisma";
 export const dynamic = "force-dynamic";
 type Props = {
   params: Promise<{ barbershopId: string; professionalId: string }>;
+  searchParams: Promise<{ ok?: string; error?: string }>;
 };
 
-export default async function ProfessionalSchedulePage({ params }: Props) {
+export default async function ProfessionalSchedulePage({
+  params,
+  searchParams,
+}: Props) {
+  const flash = await searchParams;
   const { barbershopId, professionalId } = await params;
   const { user, membership } = await requireBarbershopRole(barbershopId, [
     "OWNER",
@@ -49,10 +56,19 @@ export default async function ProfessionalSchedulePage({ params }: Props) {
         Configure os períodos de trabalho e bloqueios. A disponibilidade pública
         respeitará esta agenda.
       </p>
+      <Flash ok={flash.ok} error={flash.error} />
       <ProfessionalScheduleManager
         barbershopId={barbershopId}
         professionalId={professionalId}
       />
+      <div className="mt-8">
+        <CalendarLink
+          kind="professional"
+          id={professionalId}
+          returnTo={`/dashboard/${barbershopId}/professionals/${professionalId}/schedule`}
+          title={`Calendário de ${professional.name}`}
+        />
+      </div>
     </main>
   );
 }

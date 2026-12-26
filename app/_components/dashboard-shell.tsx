@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { MemberRole } from "@prisma/client";
 import type { ReactNode } from "react";
 import { HelpTip } from "@/app/_components/help-tip";
+import { removeDemo } from "@/app/dashboard/[barbershopId]/import/actions";
+import { DEMO_HOURS } from "@/app/_lib/demo";
 import { ROLE_LABEL } from "@/app/_lib/access";
 import type { PlatformState } from "@/app/_lib/billing";
 import { formatDate } from "@/app/_lib/format";
@@ -17,6 +19,8 @@ type NavKey =
   | "sales"
   | "products"
   | "finance"
+  | "import"
+  | "cash"
   | "settings"
   | "billing";
 
@@ -69,6 +73,12 @@ const NAV: Array<{
     roles: ["OWNER", "MANAGER", "RECEPTIONIST"],
   },
   {
+    key: "cash",
+    label: "Caixa",
+    path: "/cash",
+    roles: ["OWNER", "MANAGER", "RECEPTIONIST"],
+  },
+  {
     key: "products",
     label: "Estoque",
     path: "/products",
@@ -79,6 +89,12 @@ const NAV: Array<{
     key: "finance",
     label: "Financeiro",
     path: "/finance",
+    roles: ["OWNER", "MANAGER"],
+  },
+  {
+    key: "import",
+    label: "Dados",
+    path: "/import",
     roles: ["OWNER", "MANAGER"],
   },
   {
@@ -110,6 +126,9 @@ const HELP: Record<NavKey, string> = {
   team: "Quem entra no painel e o que cada pessoa pode ver: gerente, recepção ou barbeiro.",
   finance:
     "Quanto entrou no período, por forma de pagamento, por dia e por cliente.",
+  import:
+    "Importe e exporte os dados em planilha, ou abra uma demonstração já preenchida.",
+  cash: "O dinheiro da gaveta: abertura com troco, entradas, saídas e conferência no fechamento.",
   settings:
     "Dados e localização da barbearia e a conta que recebe os pagamentos dos clientes.",
   billing:
@@ -117,7 +136,7 @@ const HELP: Record<NavKey, string> = {
 };
 
 type Props = {
-  barbershop: { id: string; name: string };
+  barbershop: { id: string; name: string; demoExpiresAt?: Date | null };
   roles: MemberRole[];
   userName: string;
   active: NavKey;
@@ -200,7 +219,22 @@ export function DashboardShell({
         </nav>
       </header>
 
-      {access.state === "trial" && isOwner && (
+      {barbershop.demoExpiresAt && (
+        <div className="border-b border-sky-300/20 bg-sky-300/[0.08]">
+          <div className="container-shell flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs text-sky-100">
+            <p>
+              Demonstração com dados fictícios. Apagada automaticamente em até{" "}
+              {DEMO_HOURS} horas depois de criada.
+            </p>
+            {isOwner && (
+              <form action={removeDemo.bind(null, barbershop.id)}>
+                <button className="font-bold underline">Apagar agora</button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+      {access.state === "trial" && isOwner && !barbershop.demoExpiresAt && (
         <div className="border-b border-[#d4d4d8]/15 bg-[#d4d4d8]/[0.06]">
           <p className="container-shell py-2.5 text-xs text-[#ededed]">
             Período de teste grátis até{" "}

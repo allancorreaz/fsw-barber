@@ -37,6 +37,9 @@ export async function addManualSubscriber(
       userId: user.id,
       planId: text(form, "planId", 60),
       months,
+      method: ["pix", "dinheiro", "cartao"].includes(text(form, "method", 12))
+        ? text(form, "method", 12)
+        : undefined,
     });
     return `Plano ativado para ${user.name}.`;
   });

@@ -77,7 +77,9 @@ export function OperationsManager({
     setError("");
     setMessage("");
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    // Guarde o formulário antes do await: depois dele, event.currentTarget vira null.
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const payload =
       mode === "services"
         ? {
@@ -101,7 +103,7 @@ export function OperationsManager({
       const data = await response.json();
       if (!response.ok)
         throw new Error(data.error || "Não foi possível salvar.");
-      event.currentTarget.reset();
+      formElement.reset();
       setMessage(
         mode === "services"
           ? "Serviço cadastrado."
