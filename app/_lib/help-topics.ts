@@ -7,12 +7,13 @@ export const HELP_TOPICS = [
     summary:
       "O caminho para deixar a barbearia pronta para receber agendamentos.",
     steps: [
-      "Crie sua conta e cadastre a barbearia.",
-      "Em Configurações, marque a localização e conecte a conta que recebe os pagamentos.",
-      "Cadastre os serviços, com preço e duração.",
-      "Cadastre os profissionais, os serviços de cada um e a jornada.",
-      "Abra a agenda: sem isso o cliente não vê horários.",
-      "Crie os planos de assinatura e compartilhe o link público da barbearia.",
+      "Crie sua conta e cadastre a barbearia (nome, endereço e telefone).",
+      "Abra a aba Serviços e cadastre o que você vende. Muitos itens? Use a aba Importar.",
+      "Na aba Profissionais, cadastre cada barbeiro e toque em Configurar jornada e folgas. Preencha e toque em Salvar jornada.",
+      "Na aba Planos, toque em + Novo plano, preencha e toque em Criar plano.",
+      "Em Configurações, toque em Salvar e localizar pelo endereço e conecte a conta que recebe os pagamentos.",
+      "Na aba Agenda, abra Abrir agenda para clientes, escolha os dias e toque em Abrir agenda.",
+      "Mande aos clientes o link público da barbearia (aparece na Visão geral).",
     ],
   },
   {
@@ -21,9 +22,9 @@ export const HELP_TOPICS = [
     who: "Toda a equipe",
     summary: "A primeira tela do painel: o resumo do dia.",
     steps: [
-      "Atendimentos hoje não conta os cancelados.",
-      "Aguardando confirmação são pedidos de clientes; toque para abrir a agenda.",
-      "A lista de configuração mostra o que ainda falta. Cada item leva à tela certa.",
+      "Entre no painel: a primeira tela mostra o resumo do dia.",
+      "Toque em Aguardando confirmação para ver os pedidos e confirmar cada um.",
+      "Enquanto aparecer a lista de configuração, toque em cada item pendente para ir à tela certa.",
     ],
   },
   {
@@ -32,14 +33,14 @@ export const HELP_TOPICS = [
     who: "Toda a equipe (o barbeiro mexe só nos próprios atendimentos)",
     summary: "Os atendimentos de cada dia e o andamento de cada um.",
     steps: [
-      "Em Abrir agenda para clientes, escolha os dias e horários. O cliente só vê o que você abrir.",
-      "Fechar um horário não cancela o que já foi marcado.",
-      "Pedido sem confirmação no prazo é cancelado sozinho. Em Configurações o proprietário muda esse prazo, a antecedência mínima e o limite de faltas.",
-      "Sem vaga, o cliente entra na lista de espera. Quando há horário livre, a Agenda avisa e você toca em Oferecer. O cliente responde em Minha conta se pode vir; use Avisar por e-mail para chamá-lo.",
-      "O pedido do cliente chega como solicitado. Toque em Confirmar.",
-      "Use Iniciar quando o atendimento começar e Concluir ao terminar.",
-      "Se o cliente faltar, marque Não veio.",
-      "Ao concluir, os insumos ligados ao serviço saem do estoque.",
+      "Para liberar horários: abra Abrir agenda para clientes, escolha o profissional e o período e toque em Abrir agenda. Sem início e fim, vale a jornada.",
+      "Para ver um dia: escolha a data e o profissional e toque em Filtrar, ou em Hoje.",
+      "Chegou um pedido: toque em Confirmar.",
+      "O cliente sentou na cadeira: toque em Iniciar. Terminou: toque em Concluir. Os insumos do serviço saem do estoque.",
+      "O cliente não apareceu: toque em Não veio.",
+      "Cliente pagou na hora: escolha Pix, Cartão ou Dinheiro e toque em Registrar pagamento.",
+      "Há alguém na lista de espera e abriu vaga: toque em Oferecer e depois em Avisar por e-mail.",
+      "Para tirar um horário liberado, toque em Fechar. O que já foi marcado continua.",
     ],
   },
   {
@@ -48,9 +49,10 @@ export const HELP_TOPICS = [
     who: "Proprietário, gerente e recepção",
     summary: "Quem tem plano na barbearia e a situação de cada um.",
     steps: [
-      "Para quem pagou no balcão, use Registrar assinatura paga (de 1 a 12 meses). A pessoa precisa ter conta.",
-      "Cada cliente tem um agendamento em aberto por vez. Só o proprietário usa Liberar +1 horário, que vale uma vez.",
-      "Ao cancelar, o cliente mantém o acesso até o fim do período já pago.",
+      "Cliente pagou no balcão: toque em + Registrar assinatura paga no balcão, informe o e-mail dele, o plano e os meses e toque em Ativar. Ele precisa ter conta.",
+      "Cliente quer um segundo horário: toque em Liberar +1 horário na linha dele. Só o proprietário vê esse botão.",
+      "Cliente bloqueado por faltas: toque em Desbloquear faltas.",
+      "Para encerrar o plano, toque em Cancelar. Ele usa até o fim do período pago.",
     ],
   },
   {
@@ -59,8 +61,11 @@ export const HELP_TOPICS = [
     who: "Proprietário e gerente",
     summary: "As assinaturas mensais que o cliente compra.",
     steps: [
-      "Defina o preço, os serviços incluídos e o limite de visitas.",
-      "Serviço fora do plano, ou acima do limite, é cobrado à parte.",
+      "Cadastre os serviços primeiro.",
+      "Toque em + Novo plano.",
+      "Preencha o nome, o valor e os atendimentos inclusos por mês (vazio é ilimitado).",
+      "Marque os serviços inclusos e toque em Criar plano.",
+      "Para mudar um plano, edite os campos dele e toque em Salvar alterações.",
     ],
   },
   {
@@ -69,9 +74,9 @@ export const HELP_TOPICS = [
     who: "Proprietário e gerente",
     summary: "O que a barbearia oferece.",
     steps: [
-      "Informe nome, preço e duração.",
-      "A duração define os horários livres da agenda.",
-      "Desativar um serviço preserva o histórico.",
+      "Em Novo serviço, preencha nome, descrição, preço e duração em minutos.",
+      "Toque em Salvar. O serviço aparece no Catálogo ao lado.",
+      "Para parar de oferecer, toque em Desativar. O histórico é mantido.",
     ],
   },
   {
@@ -80,9 +85,11 @@ export const HELP_TOPICS = [
     who: "Proprietário e gerente",
     summary: "A equipe que atende.",
     steps: [
-      "Marque quais serviços cada profissional faz.",
-      "Defina os dias e horários de trabalho e registre as folgas.",
-      "A jornada serve de modelo: o cliente só vê os dias abertos na Agenda.",
+      "Em Novo profissional, preencha o nome e marque os serviços que ele faz.",
+      "Toque em Salvar.",
+      "Na linha dele, toque em Configurar jornada e folgas.",
+      "Informe início e fim de cada dia (use + Adicionar intervalo para o almoço) e toque em Salvar jornada.",
+      "Para folga, preencha Registrar folga ou bloqueio e toque em Registrar período.",
     ],
   },
   {
@@ -91,10 +98,12 @@ export const HELP_TOPICS = [
     who: "Proprietário e gerente",
     summary: "Cadastro em lote por arquivo, e uma demonstração para testar.",
     steps: [
-      "Baixe o modelo, preencha no Excel e salve como CSV.",
-      "Importe na ordem da tela: serviços primeiro.",
-      "Nomes repetidos são ignorados; se uma linha tiver erro, nada é gravado.",
-      "A demonstração é uma barbearia separada, apagada em 24 horas.",
+      "Abra a aba Importar e toque em Baixar modelo no item desejado.",
+      "Abra o arquivo no Excel, troque os exemplos pelos seus dados e mantenha a primeira linha.",
+      "Salve em Arquivo, Salvar como, formato CSV.",
+      "Volte à tela, escolha o arquivo no mesmo item e toque em Importar. Comece por Serviços.",
+      "Para apresentar a um cliente, toque em Abrir demonstração pouco antes da reunião. Ela dura 24 horas e não aparece na busca.",
+      "Terminou? Toque em Apagar agora, na faixa azul.",
     ],
   },
   {
@@ -103,9 +112,10 @@ export const HELP_TOPICS = [
     who: "Proprietário, gerente e recepção",
     summary: "Venda de produtos no balcão.",
     steps: [
-      "Informe as quantidades e a forma de pagamento.",
-      "O estoque baixa sozinho e a venda não passa do saldo.",
-      "Só proprietário e gerente podem cancelar uma venda; o estoque volta.",
+      "Abra a aba Vendas e informe a quantidade de cada produto.",
+      "Escolha Pix, Dinheiro ou Cartão.",
+      "Toque em Registrar venda. O estoque baixa sozinho.",
+      "Lançou errado? Em Últimas vendas, toque em Cancelar. O estoque volta (só proprietário e gerente).",
     ],
   },
   {
@@ -114,9 +124,10 @@ export const HELP_TOPICS = [
     who: "Proprietário e gerente",
     summary: "Produtos à venda e insumos usados no atendimento.",
     steps: [
-      "Produto à venda tem preço; insumo é o que se gasta no serviço.",
-      "Use Entrada para compras e Ajuste para corrigir a contagem.",
-      "Em Consumo por serviço, diga quanto cada atendimento gasta. Exemplo: um frasco que rende 20 barbas gasta 0,05 por barba.",
+      "Para um produto novo, informe nome, tipo (Para venda ou Insumo de atendimento), unidade e estoque mínimo e toque em Cadastrar produto.",
+      "Chegou compra: escolha Compra (entrada), digite a quantidade e toque em Lançar.",
+      "Contagem não bate: escolha Ajuste (+ ou -) e toque em Lançar.",
+      "Em Consumo por serviço, escolha o serviço, o insumo e quanto cada atendimento gasta e toque em Salvar consumo.",
     ],
   },
   {
@@ -125,11 +136,11 @@ export const HELP_TOPICS = [
     who: "Proprietário e gerente",
     summary: "Quem entra no painel e o que pode ver.",
     steps: [
-      "A pessoa precisa criar a conta na plataforma antes.",
-      "Gerente: quase tudo, menos Configurações e Mensalidade.",
-      "Recepção: visão geral, agenda, assinantes e vendas.",
-      "Barbeiro: visão geral e a própria agenda.",
-      "Só o proprietário adiciona ou remove gerentes.",
+      "Peça para a pessoa criar a conta na plataforma.",
+      "Na aba Acessos, informe o e-mail dela e escolha o perfil: Barbeiro, Recepção ou Gerente.",
+      "Se for barbeiro, escolha a agenda dele ou Criar profissional novo.",
+      "Toque em Dar acesso. Para tirar, toque em Remover.",
+      "Gerente vê quase tudo; recepção vê agenda, assinantes e vendas; barbeiro vê a própria agenda.",
     ],
   },
   {
@@ -138,9 +149,9 @@ export const HELP_TOPICS = [
     who: "Proprietário e gerente",
     summary: "Quanto entrou no período escolhido.",
     steps: [
-      "Receita recebida soma planos, serviços avulsos e produtos.",
-      "O lucro bruto de produtos desconta o custo cadastrado.",
-      "Receita recorrente é quanto os planos ativos geram por mês, se ninguém cancelar.",
+      "Abra a aba Financeiro e escolha o período no topo.",
+      "Veja Receita por dia e Recebido por forma de pagamento.",
+      "Em Assinantes ativos por plano e nos rankings de clientes, veja quem sustenta o faturamento.",
     ],
   },
   {
@@ -149,8 +160,9 @@ export const HELP_TOPICS = [
     who: "Proprietário",
     summary: "Dados da barbearia e recebimento dos pagamentos.",
     steps: [
-      "Marque a localização para aparecer na busca de barbearias próximas.",
-      "Conecte a conta de pagamento: o dinheiro dos clientes cai direto nela.",
+      "Em Dados da barbearia, confira nome e endereço e toque em Salvar e localizar pelo endereço, para aparecer na busca.",
+      "Em Regras de agendamento, ajuste antecedência, faltas e prazo (0 desliga) e toque em Salvar regras.",
+      "Em Recebimento pelo Asaas, cole a chave da sua conta e toque em Conectar Asaas.",
     ],
   },
   {
@@ -159,9 +171,9 @@ export const HELP_TOPICS = [
     who: "Proprietário",
     summary: "O pagamento da barbearia pelo uso da plataforma.",
     steps: [
-      "Há um período de teste grátis no começo.",
-      "Pague por cartão recorrente ou Pix, quando disponíveis.",
-      "Com atraso há um prazo de tolerância; depois o painel é suspenso até regularizar.",
+      "Abra a aba Mensalidade para ver o prazo do teste grátis.",
+      "Para pagar, escolha Assinar com cartão ou Pix (1 mês), quando disponíveis.",
+      "Depois de pagar no cartão, toque em Atualizar status se ainda não mudou.",
     ],
   },
   {
@@ -170,11 +182,11 @@ export const HELP_TOPICS = [
     who: "Clientes",
     summary: "Como assinar um plano e agendar.",
     steps: [
-      "Crie sua conta, escolha a barbearia e assine um plano.",
-      "Escolha serviço, dia, profissional e horário. Só aparecem os dias que o barbeiro abriu.",
-      "Você pode ter um agendamento em aberto por vez. Para outro, peça a liberação ao barbeiro.",
-      "Em Minha conta dá para remarcar ou cancelar até 2 horas antes. Só é possível marcar dentro da validade do plano.",
-      "Para cancelar online, faça isso até 2 horas antes.",
+      "Abra o link da barbearia e toque em Entrar ou crie sua conta.",
+      "Escolha um plano e toque em Assinar.",
+      "Escolha serviço, dia, profissional e horário e confirme. Só aparecem os dias abertos.",
+      "Em Minha conta, remarque ou cancele até 2 horas antes.",
+      "Para um segundo horário em aberto, peça a liberação ao barbeiro.",
     ],
   },
 ] as const;

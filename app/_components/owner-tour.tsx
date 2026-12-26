@@ -11,27 +11,27 @@ const STEPS = [
   },
   {
     title: "1. Serviços",
-    text: "Cadastre o que você vende, com preço e duração. A duração define os horários livres da agenda.",
+    text: "Preencha nome, preço e duração e toque em Salvar. Muitos serviços? Use a aba Importar.",
     path: "/services",
   },
   {
     title: "2. Profissionais",
-    text: "Cadastre cada barbeiro, os serviços que ele faz e os dias e horários de trabalho.",
+    text: "Cadastre o barbeiro, marque os serviços e toque em Salvar. Depois toque em Configurar jornada e folgas e em Salvar jornada.",
     path: "/professionals",
   },
   {
     title: "3. Planos",
-    text: "Monte a assinatura mensal: preço, serviços incluídos e quantas visitas. O cliente precisa de um plano para agendar.",
+    text: "Toque em + Novo plano, informe valor e visitas, marque os serviços e toque em Criar plano.",
     path: "/plans",
   },
   {
     title: "4. Recebimento",
-    text: "Em Configurações, conecte sua conta de pagamento para o dinheiro dos clientes cair direto nela. Marque também a localização.",
+    text: "Toque em Salvar e localizar pelo endereço. Depois cole a chave da sua conta e toque em Conectar Asaas.",
     path: "/settings",
   },
   {
     title: "5. No dia a dia",
-    text: "Na Agenda você abre os horários para os clientes, confirma e conclui. Estoque e Vendas controlam insumos e produtos. O Financeiro mostra quanto entrou.",
+    text: "Abra Abrir agenda para clientes e toque em Abrir agenda. Em cada atendimento: Confirmar, Iniciar e Concluir.",
     path: "/agenda",
   },
 ];

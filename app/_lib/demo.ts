@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import type { Prisma } from "@prisma/client";
 import { ensureSaasSubscription } from "@/app/_lib/billing";
 import { localDateKey } from "@/app/_lib/format";
 import { importRows } from "@/app/_lib/import";
@@ -16,7 +17,27 @@ const CLIENTS = [
   "Bruno Costa",
   "Diego Rocha",
   "Felipe Nunes",
+  "Gustavo Pereira",
+  "Henrique Martins",
+  "Igor Fernandes",
+  "Lucas Carvalho",
+  "Matheus Ribeiro",
+  "Nicolas Gomes",
+  "Otávio Barbosa",
+  "Paulo Teixeira",
+  "Renan Moreira",
+  "Samuel Dias",
+  "Thiago Cardoso",
+  "Vinícius Araújo",
+  "William Freitas",
+  "André Monteiro",
+  "Caio Mendes",
+  "Danilo Farias",
+  "Eduardo Pinto",
+  "Fábio Correia",
 ];
+const HISTORY_DAYS = 60;
+const TIMES = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00", "17:00"];
 
 /** Data no fuso de São Paulo, a partir de hoje. */
 function at(offset: number, time: string) {
@@ -131,127 +152,167 @@ export async function createDemo(userId: string) {
         ),
       });
 
-      const clients = [];
-      for (const [index, name] of CLIENTS.entries())
-        clients.push(
-          await tx.user.create({
-            data: {
-              name: `${name} (demo)`,
-              email: `cliente${index + 1}@${barbershopId}.demo.invalid`,
-            },
-          }),
-        );
+      const clients = CLIENTS.map((name, index) => ({
+        id: randomUUID(),
+        name: `${name} (demo)`,
+        email: `cliente${index + 1}@${barbershopId}.demo.invalid`,
+      }));
+      await tx.user.createMany({ data: clients });
 
-      // Histórico dos últimos 14 dias e alguns horários marcados.
-      for (let offset = -14; offset <= 3; offset++) {
-        if (offset === 0) continue;
-        for (const [slot, time] of ["10:00", "15:00"].entries()) {
-          const professional = professionals[slot % professionals.length];
-          const options = services.filter((service) =>
-            professional.services.some((s) => s.serviceId === service.id),
-          );
-          const service = options[Math.abs(offset + slot) % options.length];
-          const client = clients[Math.abs(offset * 2 + slot) % clients.length];
-          const past = offset < 0;
-          const booking = await tx.booking.create({
-            data: {
+      // Dois meses de histórico, o dia de hoje e os próximos dias.
+      // createMany: poucas idas ao banco, mesmo com centenas de linhas.
+      const bookings: Prisma.BookingCreateManyInput[] = [];
+      const payments: Prisma.BillingPaymentCreateManyInput[] = [];
+      let seq = 0;
+      for (let offset = -HISTORY_DAYS; offset <= 5; offset++) {
+        if (at(offset, "12:00").getUTCDay() === 0) continue; // domingo
+        for (const [slot, time] of TIMES.entries()) {
+          for (const [chair, professional] of professionals.entries()) {
+            seq++;
+            // Deixa buracos na agenda; o passado recente é mais cheio.
+            const busy = offset < -30 ? 4 : offset <= 0 ? 6 : 3;
+            if ((seq * 7 + slot + chair) % 10 >= busy) continue;
+            const options = services.filter((service) =>
+              professional.services.some((s) => s.serviceId === service.id),
+            );
+            const service = options[(seq * 3) % options.length];
+            const client = clients[(seq * 5) % clients.length];
+            const date = at(offset, time);
+            const past = date.getTime() < Date.now();
+            const status = past
+              ? seq % 17 === 0
+                ? "NO_SHOW"
+                : seq % 23 === 0
+                  ? "CANCELLED"
+                  : "COMPLETED"
+              : seq % 4 === 0
+                ? "REQUESTED"
+                : "CONFIRMED";
+            const id = randomUUID();
+            bookings.push({
+              id,
               barbershopId,
               userId: client.id,
               serviceId: service.id,
               professionalId: professional.id,
-              date: at(offset, time),
-              status: past ? "COMPLETED" : slot ? "REQUESTED" : "CONFIRMED",
+              date,
+              status,
               priceAtBooking: service.price,
               durationMinutes: service.durationMinutes,
-            },
-          });
-          if (past)
-            await tx.billingPayment.create({
-              data: {
+              createdAt: new Date(Math.min(date.getTime() - DAY, Date.now())),
+            });
+            if (status === "COMPLETED")
+              payments.push({
                 purpose: "SERVICE",
                 status: "CONFIRMED",
                 amount: service.price,
-                method: "presencial",
+                method: ["pix", "dinheiro", "cartao"][seq % 3],
                 gateway: "manual",
                 description: `${service.name} (demo)`,
-                bookingId: booking.id,
+                bookingId: id,
                 barbershopId,
                 userId: client.id,
-                paidAt: at(offset, time),
-              },
-            });
+                paidAt: date,
+              });
+          }
         }
       }
 
-      const plan = await tx.consumerPlan.findFirstOrThrow({
+      const plans = await tx.consumerPlan.findMany({
         where: { barbershopId },
         orderBy: { price: "desc" },
       });
-      for (const client of clients.slice(0, 2)) {
-        const sub = await tx.consumerSubscription.create({
-          data: {
-            userId: client.id,
-            barbershopId,
-            planId: plan.id,
-            status: "ACTIVE",
-            amount: plan.price,
-            gateway: "manual",
-            currentPeriodStart: at(-5, "09:00"),
-            currentPeriodEnd: at(25, "09:00"),
-          },
+      const subscriptions = clients.slice(0, 14).map((client, index) => {
+        const plan = plans[index % plans.length];
+        const start = -((index % 25) + 1);
+        return {
+          id: randomUUID(),
+          userId: client.id,
+          barbershopId,
+          planId: plan.id,
+          status: "ACTIVE" as const,
+          amount: plan.price,
+          gateway: "manual",
+          currentPeriodStart: at(start, "09:00"),
+          currentPeriodEnd: at(start + 30, "09:00"),
+          createdAt: at(start, "09:00"),
+        };
+      });
+      await tx.consumerSubscription.createMany({ data: subscriptions });
+      for (const sub of subscriptions)
+        payments.push({
+          purpose: "CONSUMER_PLAN",
+          status: "CONFIRMED",
+          amount: sub.amount,
+          method: "presencial",
+          gateway: "manual",
+          description: "Assinatura (demo)",
+          consumerSubscriptionId: sub.id,
+          barbershopId,
+          userId: sub.userId,
+          paidAt: sub.currentPeriodStart,
         });
-        await tx.billingPayment.create({
-          data: {
-            purpose: "CONSUMER_PLAN",
-            status: "CONFIRMED",
-            amount: plan.price,
-            method: "presencial",
-            gateway: "manual",
-            description: `${plan.name} (demo)`,
-            consumerSubscriptionId: sub.id,
-            barbershopId,
-            userId: client.id,
-            paidAt: at(-5, "09:00"),
-          },
-        });
-      }
+      await tx.booking.createMany({ data: bookings });
+      await tx.billingPayment.createMany({ data: payments });
 
+      // Vendas do balcão. O estoque inicial é reforçado para sobrar saldo.
       const products = await tx.product.findMany({
         where: { barbershopId, kind: "SALE" },
         orderBy: { name: "asc" },
       });
-      for (let index = 0; index < 8; index++) {
-        const product = products[index % products.length];
+      const sales: Prisma.SaleCreateManyInput[] = [];
+      const items: Prisma.SaleItemCreateManyInput[] = [];
+      const movements: Prisma.StockMovementCreateManyInput[] = [];
+      const sold = new Map<string, number>();
+      for (let index = 0; index < 90; index++) {
+        const product = products[(index * 3) % products.length];
         const quantity = (index % 2) + 1;
-        const sale = await tx.sale.create({
-          data: {
-            barbershopId,
-            sellerId: userId,
-            method: ["pix", "dinheiro", "cartao"][index % 3],
-            total: Number(product.price) * quantity,
-            createdAt: at(-index - 1, "16:00"),
-            items: {
-              create: {
-                productId: product.id,
-                name: product.name,
-                quantity,
-                unitPrice: product.price,
-                unitCost: product.cost,
-              },
-            },
-          },
+        const createdAt = at(-(Math.floor((index * 2) / 3) + 1), "16:00");
+        const id = randomUUID();
+        sales.push({
+          id,
+          barbershopId,
+          sellerId: userId,
+          method: ["pix", "dinheiro", "cartao"][index % 3],
+          total: Number(product.price) * quantity,
+          createdAt,
         });
+        items.push({
+          saleId: id,
+          productId: product.id,
+          name: product.name,
+          quantity,
+          unitPrice: product.price,
+          unitCost: product.cost,
+        });
+        movements.push({
+          productId: product.id,
+          type: "SALE",
+          quantity: -quantity,
+          saleId: id,
+          userId,
+          createdAt,
+        });
+        sold.set(product.id, (sold.get(product.id) ?? 0) + quantity);
+      }
+      await tx.sale.createMany({ data: sales });
+      await tx.saleItem.createMany({ data: items });
+      await tx.stockMovement.createMany({ data: movements });
+      for (const [index, product] of products.entries()) {
+        const quantity = sold.get(product.id) ?? 0;
+        // Um produto fica abaixo do mínimo, para mostrar o aviso de reposição.
+        const left = index === 0 ? 2 : Number(product.stock);
         await tx.product.update({
           where: { id: product.id },
-          data: { stock: { decrement: quantity } },
+          data: { stock: left },
         });
         await tx.stockMovement.create({
           data: {
             productId: product.id,
-            type: "SALE",
-            quantity: -quantity,
-            saleId: sale.id,
+            type: "PURCHASE",
+            quantity: left + quantity - Number(product.stock),
             userId,
+            createdAt: at(-HISTORY_DAYS, "08:00"),
           },
         });
       }
