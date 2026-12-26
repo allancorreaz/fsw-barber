@@ -252,6 +252,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-bold">Consumo por serviço</h2>
           <HelpTip
+            topic="products"
             title="Consumo por serviço"
             text="Diga quanto de cada insumo um serviço gasta. Ao concluir o atendimento, o estoque baixa sozinho."
           />

@@ -132,6 +132,7 @@ export default async function BillingPage({ params, searchParams }: Props) {
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-bold">Cartão de crédito recorrente</h2>
                 <HelpTip
+                  topic="billing"
                   title="Cartão de crédito recorrente"
                   text="A mensalidade é cobrada sozinha todo mês no cartão."
                 />
@@ -168,6 +169,7 @@ export default async function BillingPage({ params, searchParams }: Props) {
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-bold">Pix (1 mês)</h2>
                 <HelpTip
+                  topic="billing"
                   title="Pix (1 mês)"
                   text="Você paga um mês de cada vez, quando quiser renovar."
                 />
@@ -194,6 +196,7 @@ export default async function BillingPage({ params, searchParams }: Props) {
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-bold">Histórico de pagamentos</h2>
           <HelpTip
+            topic="billing"
             title="Histórico de pagamentos"
             text="As mensalidades já geradas e a situação de cada uma."
           />

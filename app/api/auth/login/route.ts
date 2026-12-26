@@ -1,3 +1,4 @@
+import { readJson } from "@/app/_lib/body";
 import { NextResponse } from "next/server";
 import {
   clearFailures,
@@ -13,7 +14,7 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   let payload: unknown;
   try {
-    payload = await request.json();
+    payload = await readJson(request);
   } catch {
     return NextResponse.json(
       { error: "Corpo da solicitação inválido." },

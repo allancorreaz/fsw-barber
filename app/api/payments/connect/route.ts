@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireBarbershopRole } from "@/app/_lib/auth";
 import { appUrl, isMercadoPagoConfigured } from "@/app/_lib/config";
 import { signPayload } from "@/app/_lib/crypto";
+import { FLASH_COOKIE, FLASH_OPTIONS, flashHash } from "@/app/_lib/flash-hash";
 import { getPaymentProvider } from "@/app/_lib/payments";
 
 /** Inicia a conexão da conta Mercado Pago da barbearia (OAuth). Somente o proprietário. */
@@ -19,12 +20,15 @@ export async function GET(request: Request) {
   if (!membership)
     return NextResponse.json({ error: "Acesso negado." }, { status: 403 });
   if (!isMercadoPagoConfigured()) {
-    return NextResponse.redirect(
+    const message = "Integração não configurada.";
+    const response = NextResponse.redirect(
       new URL(
-        `/dashboard/${barbershopId}/settings?error=${encodeURIComponent("Integração não configurada.")}`,
+        `/dashboard/${barbershopId}/settings?error=${encodeURIComponent(message)}`,
         appUrl(),
       ),
     );
+    response.cookies.set(FLASH_COOKIE, flashHash(message), FLASH_OPTIONS);
+    return response;
   }
   const provider = getPaymentProvider();
   if (!provider.getConnectUrl) {

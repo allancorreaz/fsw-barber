@@ -16,6 +16,7 @@ import {
   disconnectMercadoPago,
   disconnectPaymentAccount,
   updateBarbershopSettings,
+  saveBookingRules,
 } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -53,11 +54,53 @@ export default async function SettingsPage({ params, searchParams }: Props) {
     >
       <Flash ok={query.ok} error={query.error} />
 
+      <section className="surface mb-6 rounded-2xl p-6">
+        <h2 className="text-lg font-bold">Regras de agendamento</h2>
+        <p className="mt-2 text-sm text-neutral-400">Use 0 para desligar.</p>
+        <form
+          action={saveBookingRules.bind(null, barbershopId)}
+          className="mt-4 grid gap-3 sm:grid-cols-3"
+        >
+          {[
+            [
+              "minNoticeMinutes",
+              "Antecedência mínima (minutos)",
+              shop.minNoticeMinutes,
+              1440,
+            ],
+            ["noShowLimit", "Faltas até bloquear", shop.noShowLimit, 20],
+            [
+              "requestExpiryHours",
+              "Pedido sem confirmação expira em (horas)",
+              shop.requestExpiryHours,
+              168,
+            ],
+          ].map(([name, label, value, max]) => (
+            <label key={String(name)} className="text-sm">
+              {label}
+              <input
+                name={String(name)}
+                type="number"
+                min={0}
+                max={Number(max)}
+                defaultValue={Number(value)}
+                required
+                className={`${inputClass} mt-1`}
+              />
+            </label>
+          ))}
+          <button className="accent-button rounded-xl px-4 py-2.5 text-sm font-bold sm:col-span-3">
+            Salvar regras
+          </button>
+        </form>
+      </section>
+
       {provider.id === "asaas" ? (
         <section className="surface rounded-2xl p-6">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold">Recebimento pelo Asaas</h2>
             <HelpTip
+              topic="settings"
               title="Recebimento pelo Asaas"
               text="Ligue sua conta Asaas para o dinheiro de planos e serviços cair direto nela."
             />
@@ -127,6 +170,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold">Recebimento pelo Mercado Pago</h2>
             <HelpTip
+              topic="settings"
               title="Recebimento pelo Mercado Pago"
               text="Ligue sua conta Mercado Pago para o dinheiro dos clientes cair direto nela."
             />
@@ -174,6 +218,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
         <div className="flex items-center justify-between gap-3 sm:col-span-2">
           <h2 className="text-lg font-bold">Dados da barbearia</h2>
           <HelpTip
+            topic="settings"
             title="Dados da barbearia"
             text="Nome, contato, endereço e localização que os clientes veem. A localização faz a barbearia aparecer na busca próxima."
           />

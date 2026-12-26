@@ -9,6 +9,7 @@ import {
   verifyPassword,
 } from "@/app/_lib/auth";
 import { isStrongPassword, PASSWORD_HINT } from "@/app/_lib/password";
+import { CHANGE_MIN_HOURS, canChange } from "@/app/_lib/booking-rules";
 import {
   cancelConsumerSubscription,
   startServiceCheckout,
@@ -16,7 +17,6 @@ import {
 import { db } from "@/app/_lib/prisma";
 
 const PATH = "/account";
-const CANCEL_MIN_HOURS = 2;
 
 async function requireUser() {
   const user = await getCurrentUser();
@@ -45,9 +45,9 @@ export async function cancelMyBooking(form: FormData) {
     if (!booking) throw new Error("Agendamento não encontrado.");
     if (!["REQUESTED", "CONFIRMED"].includes(booking.status))
       throw new Error("Este agendamento não pode mais ser cancelado.");
-    if (booking.date.getTime() - Date.now() < CANCEL_MIN_HOURS * 3600_000) {
+    if (!canChange(booking.date, new Date())) {
       throw new Error(
-        `Cancelamentos online só até ${CANCEL_MIN_HOURS} horas antes. Fale com a barbearia.`,
+        `Cancelamentos online só até ${CHANGE_MIN_HOURS} horas antes. Fale com a barbearia.`,
       );
     }
     await db.booking.update({
@@ -123,5 +123,30 @@ export async function changePassword(form: FormData) {
     await db.session.deleteMany({ where: { userId: user.id } });
     await createUserSession(user.id);
     return "Senha alterada. Os outros aparelhos foram desconectados.";
+  });
+}
+
+/** Resposta do cliente a uma vaga oferecida pela barbearia. */
+export async function answerOffer(form: FormData) {
+  const user = await requireUser();
+  await runAction(PATH, async () => {
+    const accept = text(form, "answer", 3) === "yes";
+    const result = await db.booking.updateMany({
+      where: {
+        id: text(form, "bookingId", 60),
+        userId: user.id,
+        status: "REQUESTED",
+        offeredAt: { not: null },
+        date: { gt: new Date() },
+      },
+      data: {
+        status: accept ? "CONFIRMED" : "CANCELLED",
+        offeredAt: null,
+      },
+    });
+    if (!result.count) throw new Error("Essa oferta não está mais disponível.");
+    return accept
+      ? "Confirmado. Até lá!"
+      : "Tudo bem, o horário foi liberado para outra pessoa.";
   });
 }

@@ -1,4 +1,5 @@
 import type { SubscriptionStatus } from "@prisma/client";
+import { blockedByNoShow } from "@/app/_lib/booking-policy";
 import { DashboardShell, inputClass } from "@/app/_components/dashboard-shell";
 import { Flash } from "@/app/_components/flash";
 import { FRONT_DESK, requireDashboard } from "@/app/_lib/access";
@@ -8,6 +9,8 @@ import { db } from "@/app/_lib/prisma";
 import {
   addManualSubscriber,
   cancelSubscriber,
+  toggleExtraBooking,
+  forgiveNoShows,
   refreshSubscriber,
 } from "./actions";
 
@@ -58,6 +61,19 @@ export default async function SubscribersPage({ params, searchParams }: Props) {
       orderBy: { price: "asc" },
     }),
   ]);
+  const isOwner = ctx.roles.includes("OWNER");
+  const passes = await db.extraBookingPass.findMany({
+    where: { barbershopId, usedAt: null },
+    select: { userId: true },
+  });
+  const released = new Set(passes.map((pass) => pass.userId));
+  const blocked = new Set<string>();
+  if (isOwner)
+    for (const userId of new Set(subs.map((sub) => sub.userId)))
+      if (
+        await blockedByNoShow(userId, barbershopId, ctx.barbershop.noShowLimit)
+      )
+        blocked.add(userId);
   const visible =
     filter.key === "active"
       ? subs.filter((sub) => consumerSubscriptionIsUsable(sub))
@@ -164,6 +180,16 @@ export default async function SubscribersPage({ params, searchParams }: Props) {
                   <td className="p-4">
                     <p className="font-semibold">{sub.user.name}</p>
                     <p className="text-xs text-neutral-500">{sub.user.email}</p>
+                    {blocked.has(sub.userId) && (
+                      <p className="mt-1 text-xs text-red-200">
+                        Bloqueado por faltas
+                      </p>
+                    )}
+                    {released.has(sub.userId) && (
+                      <p className="mt-1 text-xs text-amber-100">
+                        Pode marcar 1 a mais
+                      </p>
+                    )}
                   </td>
                   <td className="p-4">
                     {sub.plan.name}
@@ -186,6 +212,34 @@ export default async function SubscribersPage({ params, searchParams }: Props) {
                   </td>
                   <td className="p-4">
                     <div className="flex justify-end gap-2">
+                      {blocked.has(sub.userId) && (
+                        <form action={forgiveNoShows.bind(null, barbershopId)}>
+                          <input
+                            type="hidden"
+                            name="userId"
+                            value={sub.userId}
+                          />
+                          <button className="rounded-lg border border-red-400/30 px-2.5 py-1.5 text-xs whitespace-nowrap text-red-200">
+                            Desbloquear faltas
+                          </button>
+                        </form>
+                      )}
+                      {isOwner && (
+                        <form
+                          action={toggleExtraBooking.bind(null, barbershopId)}
+                        >
+                          <input
+                            type="hidden"
+                            name="userId"
+                            value={sub.userId}
+                          />
+                          <button className="rounded-lg border border-white/10 px-2.5 py-1.5 text-xs whitespace-nowrap text-neutral-300 hover:text-white">
+                            {released.has(sub.userId)
+                              ? "Retirar extra"
+                              : "Liberar +1 horário"}
+                          </button>
+                        </form>
+                      )}
                       {sub.gateway !== "manual" &&
                         sub.gatewaySubscriptionId && (
                           <form

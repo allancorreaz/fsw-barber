@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { DashboardShell, inputClass } from "@/app/_components/dashboard-shell";
 import { Flash } from "@/app/_components/flash";
+import { AgendaReleases } from "@/app/_components/agenda-releases";
 import {
   ALL_STAFF,
   professionalForUser,
@@ -16,6 +17,8 @@ import {
   startOfLocalDay,
 } from "@/app/_lib/format";
 import { db } from "@/app/_lib/prisma";
+import { expireStaleRequests } from "@/app/_lib/booking-policy";
+import { Waitlist } from "@/app/_components/waitlist";
 import { markServicePaid, updateBookingStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +52,7 @@ export default async function AgendaPage({ params, searchParams }: Props) {
     ? null
     : await professionalForUser(barbershopId, ctx.user.id);
 
+  await expireStaleRequests(barbershopId);
   const date =
     query.date && /^\d{4}-\d{2}-\d{2}$/.test(query.date)
       ? query.date
@@ -64,6 +68,19 @@ export default async function AgendaPage({ params, searchParams }: Props) {
         orderBy: { name: "asc" },
       })
     : [];
+  const manages = ctx.roles.some(
+    (role) => role === "OWNER" || role === "MANAGER",
+  );
+  const mine = await professionalForUser(barbershopId, ctx.user.id);
+  const canOpen = manages
+    ? await db.professional.findMany({
+        where: { barbershopId, active: true },
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+      })
+    : mine
+      ? [mine]
+      : [];
   const professionalFilter = isFrontDesk
     ? query.professional || undefined
     : (own?.id ?? "__none__");
@@ -135,6 +152,8 @@ export default async function AgendaPage({ params, searchParams }: Props) {
       }
     >
       <Flash ok={query.ok} error={query.error} />
+      <AgendaReleases barbershopId={barbershopId} professionals={canOpen} />
+      {isFrontDesk && <Waitlist barbershopId={barbershopId} />}
 
       <form className="mb-6 flex flex-wrap items-end gap-3" action={base}>
         <label className="text-xs text-neutral-400">
@@ -264,6 +283,18 @@ export default async function AgendaPage({ params, searchParams }: Props) {
                     {BOOKING_STATUS_LABEL[booking.status]}
                   </span>
                 </div>
+
+                {booking.offeredAt && booking.status === "REQUESTED" && (
+                  <p className="mt-3 text-xs text-amber-100">
+                    Vaga oferecida, aguardando o cliente.{" "}
+                    <a
+                      className="underline"
+                      href={`mailto:${booking.user.email}?subject=${encodeURIComponent(`Abriu uma vaga na ${ctx.barbershop.name}`)}&body=${encodeURIComponent(`Oi, ${booking.user.name}! Separamos o horário de ${formatDate(booking.date)} às ${formatTime(booking.date)}. Você consegue vir? Responda em Minha conta no site.`)}`}
+                    >
+                      Avisar por e-mail
+                    </a>
+                  </p>
+                )}
 
                 {(open ||
                   (!booking.coveredByPlan &&

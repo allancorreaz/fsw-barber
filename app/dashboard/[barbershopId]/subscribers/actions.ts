@@ -3,6 +3,7 @@
 import {
   FRONT_DESK,
   MANAGEMENT,
+  OWNER_ONLY,
   assertBarbershopRole,
 } from "@/app/_lib/access";
 import { runAction, text } from "@/app/_lib/actions";
@@ -62,5 +63,39 @@ export async function refreshSubscriber(barbershopId: string, form: FormData) {
     if (!sub) throw new Error("Assinatura não encontrada.");
     await syncConsumerSubscription(sub.id);
     return "Status atualizado com o provedor de pagamento.";
+  });
+}
+
+/** Só o proprietário libera um agendamento a mais para um cliente (uso único). */
+export async function toggleExtraBooking(barbershopId: string, form: FormData) {
+  await runAction(`/dashboard/${barbershopId}/subscribers`, async () => {
+    await assertBarbershopRole(barbershopId, OWNER_ONLY);
+    const userId = text(form, "userId", 60);
+    const subscriber = await db.consumerSubscription.findFirst({
+      where: { barbershopId, userId },
+      select: { id: true },
+    });
+    if (!subscriber) throw new Error("Cliente não encontrado.");
+    const removed = await db.extraBookingPass.deleteMany({
+      where: { barbershopId, userId, usedAt: null },
+    });
+    if (removed.count) return "Liberação extra retirada.";
+    await db.extraBookingPass.create({ data: { barbershopId, userId } });
+    return "Liberado: o cliente pode marcar um atendimento a mais.";
+  });
+}
+
+/** Só o proprietário perdoa as faltas e desbloqueia o cliente. */
+export async function forgiveNoShows(barbershopId: string, form: FormData) {
+  await runAction(`/dashboard/${barbershopId}/subscribers`, async () => {
+    await assertBarbershopRole(barbershopId, OWNER_ONLY);
+    const userId = text(form, "userId", 60);
+    const subscriber = await db.consumerSubscription.findFirst({
+      where: { barbershopId, userId },
+      select: { id: true },
+    });
+    if (!subscriber) throw new Error("Cliente não encontrado.");
+    await db.noShowReset.create({ data: { barbershopId, userId } });
+    return "Cliente desbloqueado.";
   });
 }

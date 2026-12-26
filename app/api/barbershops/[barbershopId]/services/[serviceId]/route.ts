@@ -1,3 +1,4 @@
+import { readJson } from "@/app/_lib/body";
 import { suspendedResponse } from "@/app/_lib/access";
 import { NextResponse } from "next/server";
 import { requireBarbershopRole } from "@/app/_lib/auth";
@@ -22,7 +23,7 @@ export async function PATCH(request: Request, context: Context) {
   if (blocked) return blocked;
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    body = (await readJson(request)) as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "JSON inválido." }, { status: 400 });
   }

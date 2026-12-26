@@ -1,3 +1,4 @@
+import { readJson } from "@/app/_lib/body";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/app/_lib/auth";
 import { db } from "@/app/_lib/prisma";
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
 
   let payload: CreateBarbershopPayload;
   try {
-    payload = (await request.json()) as CreateBarbershopPayload;
+    payload = (await readJson(request)) as CreateBarbershopPayload;
   } catch {
     return NextResponse.json(
       { error: "Solicitação inválida." },
