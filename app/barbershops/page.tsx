@@ -33,14 +33,12 @@ export default async function BarbershopsPage({
 
   try {
     barbershops = await db.barbershop.findMany({
-      where: term
-        ? {
-            name: {
-              contains: term,
-              mode: "insensitive",
-            },
-          }
-        : undefined,
+      where: {
+        demoExpiresAt: null,
+        ...(term
+          ? { name: { contains: term, mode: "insensitive" as const } }
+          : {}),
+      },
       include: {
         services: {
           select: {

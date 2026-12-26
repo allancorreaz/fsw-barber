@@ -93,6 +93,7 @@ function matchRegistered(place: MapPlace, registered: RegisteredBarbershop[]) {
 
 async function loadRegistered(): Promise<RegisteredBarbershop[]> {
   const rows = await db.barbershop.findMany({
+    where: { demoExpiresAt: null },
     select: {
       id: true,
       name: true,

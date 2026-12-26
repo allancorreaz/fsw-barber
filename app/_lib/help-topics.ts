@@ -86,6 +86,18 @@ export const HELP_TOPICS = [
     ],
   },
   {
+    id: "import",
+    title: "Importar dados",
+    who: "Proprietário e gerente",
+    summary: "Cadastro em lote por arquivo, e uma demonstração para testar.",
+    steps: [
+      "Baixe o modelo, preencha no Excel e salve como CSV.",
+      "Importe na ordem da tela: serviços primeiro.",
+      "Nomes repetidos são ignorados; se uma linha tiver erro, nada é gravado.",
+      "A demonstração é uma barbearia separada, apagada em 24 horas.",
+    ],
+  },
+  {
     id: "sales",
     title: "Vendas",
     who: "Proprietário, gerente e recepção",

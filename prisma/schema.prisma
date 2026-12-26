@@ -145,6 +145,8 @@ model Barbershop {
   minNoticeMinutes   Int             @default(60)
   noShowLimit        Int             @default(2)
   requestExpiryHours Int             @default(24)
+  // Preenchido só na barbearia de demonstração: depois desta data ela é apagada.
+  demoExpiresAt      DateTime?
   noShowResets       NoShowReset[]
   waitlist           WaitlistEntry[]
 }

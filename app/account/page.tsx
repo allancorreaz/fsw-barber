@@ -1,3 +1,4 @@
+import { purgeExpiredDemos } from "@/app/_lib/demo";
 import { CpfInput } from "@/app/_components/cpf-input";
 import { getPaymentProvider, hasOnlinePayments } from "@/app/_lib/payments";
 import Link from "next/link";
@@ -60,6 +61,8 @@ export default async function AccountPage({ searchParams }: Props) {
           : "Pagamento em processamento. A confirmação pode levar alguns minutos.";
     }
   }
+
+  await purgeExpiredDemos();
 
   const [barbershops, subscriptions, bookings] = await Promise.all([
     user.memberships.length
