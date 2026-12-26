@@ -4,6 +4,12 @@ import type { BookingStatus } from "@prisma/client";
 import { ALL_STAFF, FRONT_DESK, assertBarbershopRole } from "@/app/_lib/access";
 import { runAction, text } from "@/app/_lib/actions";
 import { consumeSupplies } from "@/app/_lib/inventory";
+import {
+  findUsableConsumerSubscription,
+  planCoverage,
+} from "@/app/_lib/billing";
+import { blockedByNoShow, freeSlots } from "@/app/_lib/booking-policy";
+import { OPEN_BOOKING_TOLERANCE_MS } from "@/app/_lib/booking-rules";
 import { localDateKey } from "@/app/_lib/format";
 import { db } from "@/app/_lib/prisma";
 
@@ -250,5 +256,100 @@ export async function removeFromWaitlist(barbershopId: string, id: string) {
     await assertBarbershopRole(barbershopId, FRONT_DESK);
     await db.waitlistEntry.deleteMany({ where: { id, barbershopId } });
     return "Removido da lista de espera.";
+  });
+}
+
+/**
+ * Coloca um cliente da lista de espera em um horário livre. O horário fica
+ * reservado até ele responder em Minha conta se pode vir.
+ */
+export async function offerSlot(
+  barbershopId: string,
+  entryId: string,
+  form: FormData,
+) {
+  await runAction(`/dashboard/${barbershopId}/agenda`, async () => {
+    const { user } = await assertBarbershopRole(barbershopId, FRONT_DESK);
+    const isOwner = user.memberships.some(
+      (item) => item.barbershopId === barbershopId && item.role === "OWNER",
+    );
+    const [professionalId, time] = text(form, "slot", 80).split("|");
+    await db.$transaction(
+      async (tx) => {
+        const entry = await tx.waitlistEntry.findFirst({
+          where: { id: entryId, barbershopId },
+        });
+        if (!entry) throw new Error("Essa pessoa já saiu da lista.");
+        const service = await tx.barbershopService.findFirst({
+          where: { id: entry.serviceId, barbershopId, active: true },
+        });
+        if (!service) throw new Error("O serviço não está mais disponível.");
+        const free = await freeSlots(service, entry.day, tx);
+        if (
+          !free.some(
+            (slot) =>
+              slot.professionalId === professionalId && slot.time === time,
+          )
+        )
+          throw new Error("Esse horário não está mais livre.");
+
+        const subscription = await findUsableConsumerSubscription(
+          entry.userId,
+          barbershopId,
+          tx,
+        );
+        if (
+          !subscription ||
+          entry.day > localDateKey(subscription.currentPeriodEnd!)
+        )
+          throw new Error("O plano desse cliente não cobre essa data.");
+        const shop = await tx.barbershop.findUniqueOrThrow({
+          where: { id: barbershopId },
+          select: { noShowLimit: true },
+        });
+        if (
+          await blockedByNoShow(
+            entry.userId,
+            barbershopId,
+            shop.noShowLimit,
+            tx,
+          )
+        )
+          throw new Error("Cliente bloqueado por faltas.");
+        const open = await tx.booking.count({
+          where: {
+            userId: entry.userId,
+            barbershopId,
+            status: { in: ["REQUESTED", "CONFIRMED", "IN_PROGRESS"] },
+            date: { gt: new Date(Date.now() - OPEN_BOOKING_TOLERANCE_MS) },
+          },
+        });
+        // Segundo horário em aberto é decisão exclusiva do proprietário.
+        if (open > 0 && !isOwner)
+          throw new Error(
+            "Esse cliente já tem um horário. Só o proprietário pode oferecer outro.",
+          );
+
+        const coverage = await planCoverage(tx, subscription, service.id);
+        await tx.booking.create({
+          data: {
+            userId: entry.userId,
+            barbershopId,
+            serviceId: service.id,
+            professionalId,
+            date: new Date(`${entry.day}T${time}:00-03:00`),
+            consumerSubscriptionId: subscription.id,
+            coveredByPlan: coverage.covered,
+            status: "REQUESTED",
+            offeredAt: new Date(),
+            priceAtBooking: service.price,
+            durationMinutes: service.durationMinutes,
+          },
+        });
+        await tx.waitlistEntry.delete({ where: { id: entry.id } });
+      },
+      { isolationLevel: "Serializable" },
+    );
+    return "Horário reservado. Avise o cliente para confirmar em Minha conta.";
   });
 }

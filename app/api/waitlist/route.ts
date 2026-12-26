@@ -55,13 +55,13 @@ export async function POST(request: Request) {
   };
   await db.waitlistEntry.upsert({
     where: { barbershopId_userId_day: key },
-    create: key,
-    update: {},
+    create: { ...key, serviceId },
+    update: { serviceId },
   });
   return NextResponse.json(
     {
       message:
-        "Você entrou na lista de espera. A barbearia entra em contato se surgir vaga.",
+        "Você entrou na lista de espera. Se surgir vaga, a oferta aparece em Minha conta.",
     },
     { status: 201 },
   );

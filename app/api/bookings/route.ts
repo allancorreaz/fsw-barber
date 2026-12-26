@@ -419,7 +419,12 @@ export async function POST(request: Request) {
         if (current) {
           const moved = await transaction.booking.update({
             where: { id: current.id },
-            data: { date: bookingDate, professionalId, status: "REQUESTED" },
+            data: {
+              date: bookingDate,
+              professionalId,
+              status: "REQUESTED",
+              offeredAt: null,
+            },
             select: booked,
           });
           return { booking: moved, moved: true };

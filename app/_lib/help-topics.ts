@@ -35,7 +35,7 @@ export const HELP_TOPICS = [
       "Em Abrir agenda para clientes, escolha os dias e horários. O cliente só vê o que você abrir.",
       "Fechar um horário não cancela o que já foi marcado.",
       "Pedido sem confirmação no prazo é cancelado sozinho. Em Configurações o proprietário muda esse prazo, a antecedência mínima e o limite de faltas.",
-      "Sem vaga, o cliente entra na lista de espera. Ela aparece na Agenda e o aviso é feito por você.",
+      "Sem vaga, o cliente entra na lista de espera. Quando há horário livre, a Agenda avisa e você toca em Oferecer. O cliente responde em Minha conta se pode vir; use Avisar por e-mail para chamá-lo.",
       "O pedido do cliente chega como solicitado. Toque em Confirmar.",
       "Use Iniciar quando o atendimento começar e Concluir ao terminar.",
       "Se o cliente faltar, marque Não veio.",

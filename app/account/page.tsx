@@ -18,6 +18,7 @@ import {
 import { db } from "@/app/_lib/prisma";
 import {
   cancelMyBooking,
+  answerOffer,
   changePassword,
   cancelMySubscription,
   payMyBooking,
@@ -209,6 +210,37 @@ export default async function AccountPage({ searchParams }: Props) {
                       )}
                     </p>
                   </div>
+                  {booking.offeredAt && booking.status === "REQUESTED" && (
+                    <form
+                      action={answerOffer}
+                      className="w-full rounded-xl border border-amber-300/25 bg-amber-300/[0.08] p-3 text-sm text-amber-100"
+                    >
+                      <input
+                        type="hidden"
+                        name="bookingId"
+                        value={booking.id}
+                      />
+                      <p className="font-semibold">
+                        Abriu uma vaga para você. Consegue vir?
+                      </p>
+                      <div className="mt-2 flex gap-2">
+                        <button
+                          name="answer"
+                          value="yes"
+                          className="accent-button rounded-lg px-3 py-2 text-xs font-bold"
+                        >
+                          Posso ir
+                        </button>
+                        <button
+                          name="answer"
+                          value="no"
+                          className="rounded-lg border border-white/10 px-3 py-2 text-xs"
+                        >
+                          Não posso
+                        </button>
+                      </div>
+                    </form>
+                  )}
                   <div className="flex gap-2">
                     {due && hasOnlinePayments(booking.barbershop) && (
                       <form

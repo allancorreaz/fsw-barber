@@ -284,6 +284,18 @@ export default async function AgendaPage({ params, searchParams }: Props) {
                   </span>
                 </div>
 
+                {booking.offeredAt && booking.status === "REQUESTED" && (
+                  <p className="mt-3 text-xs text-amber-100">
+                    Vaga oferecida, aguardando o cliente.{" "}
+                    <a
+                      className="underline"
+                      href={`mailto:${booking.user.email}?subject=${encodeURIComponent(`Abriu uma vaga na ${ctx.barbershop.name}`)}&body=${encodeURIComponent(`Oi, ${booking.user.name}! Separamos o horário de ${formatDate(booking.date)} às ${formatTime(booking.date)}. Você consegue vir? Responda em Minha conta no site.`)}`}
+                    >
+                      Avisar por e-mail
+                    </a>
+                  </p>
+                )}
+
                 {(open ||
                   (!booking.coveredByPlan &&
                     !paid &&

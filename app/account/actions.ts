@@ -125,3 +125,28 @@ export async function changePassword(form: FormData) {
     return "Senha alterada. Os outros aparelhos foram desconectados.";
   });
 }
+
+/** Resposta do cliente a uma vaga oferecida pela barbearia. */
+export async function answerOffer(form: FormData) {
+  const user = await requireUser();
+  await runAction(PATH, async () => {
+    const accept = text(form, "answer", 3) === "yes";
+    const result = await db.booking.updateMany({
+      where: {
+        id: text(form, "bookingId", 60),
+        userId: user.id,
+        status: "REQUESTED",
+        offeredAt: { not: null },
+        date: { gt: new Date() },
+      },
+      data: {
+        status: accept ? "CONFIRMED" : "CANCELLED",
+        offeredAt: null,
+      },
+    });
+    if (!result.count) throw new Error("Essa oferta não está mais disponível.");
+    return accept
+      ? "Confirmado. Até lá!"
+      : "Tudo bem, o horário foi liberado para outra pessoa.";
+  });
+}
