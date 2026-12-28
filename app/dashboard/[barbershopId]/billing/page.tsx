@@ -1,3 +1,4 @@
+import { ConsentCheckbox } from "@/app/_components/consent-checkbox";
 import { CpfInput } from "@/app/_components/cpf-input";
 import { getPaymentProvider } from "@/app/_lib/payments";
 import { HelpTip } from "@/app/_components/help-tip";
@@ -159,6 +160,9 @@ export default async function BillingPage({ params, searchParams }: Props) {
                   className="mt-4"
                 >
                   {needsDocument && <CpfInput className="mb-3" />}
+                  <ConsentCheckbox
+                    recurring={`${brl(sub.amount)} por mês, cobrados automaticamente até você cancelar.`}
+                  />
                   <button className="accent-button rounded-xl px-5 py-3 text-sm font-bold">
                     Assinar com cartão
                   </button>
@@ -183,6 +187,7 @@ export default async function BillingPage({ params, searchParams }: Props) {
                 className="mt-4"
               >
                 {needsDocument && <CpfInput className="mb-3" />}
+                <ConsentCheckbox />
                 <button className="rounded-xl border border-[#d4d4d8]/30 px-5 py-3 text-sm font-bold text-[#ededed] hover:bg-[#d4d4d8]/10">
                   Pagar {brl(sub.amount)} com Pix
                 </button>

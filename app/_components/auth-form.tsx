@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { ConsentCheckbox } from "./consent-checkbox";
 import { safeRedirect } from "@/app/_lib/safe-redirect";
 
 export function AuthForm({
@@ -83,6 +84,7 @@ export function AuthForm({
           Use ao menos 10 caracteres, com maiúscula, minúscula e número.
         </p>
       )}
+      {mode === "register" && <ConsentCheckbox />}
       {error && (
         <p role="alert" className="text-sm text-red-300">
           {error}

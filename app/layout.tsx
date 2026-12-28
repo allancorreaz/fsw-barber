@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
+import { CookieBanner } from "./_components/cookie-banner";
 import { SiteCredit } from "./_components/site-credit";
 import "./globals.css";
 
@@ -24,6 +25,7 @@ export default function RootLayout({
       <body>
         {children}
         <SiteCredit />
+        <CookieBanner />
       </body>
     </html>
   );

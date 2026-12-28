@@ -49,7 +49,7 @@ async function account(label: string) {
   const email = `${label}-${run}@teste.local`;
   const r = await call("/api/auth/register", {
     method: "POST",
-    body: { name: label, email, password: PASSWORD },
+    body: { name: label, email, password: PASSWORD, accept: "on" },
   });
   assert.equal(r.status, 201, r.text);
   return {
@@ -168,8 +168,10 @@ test("cadastro recusa dados inválidos", async () => {
     name: "Fulano",
     email: `v-${run}@teste.local`,
     password: PASSWORD,
+    accept: "on",
   };
   const bad = [
+    { ...good, accept: undefined },
     { ...good, name: "a" },
     { ...good, name: "a".repeat(101) },
     { ...good, email: "sem-arroba" },
@@ -348,6 +350,7 @@ test("cadastro em massa é limitado", async () => {
             name: "Robo",
             email: `robo${i}-${run}@teste.local`,
             password: PASSWORD,
+            accept: "on",
           },
         })
       ).status,

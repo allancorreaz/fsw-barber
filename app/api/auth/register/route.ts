@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { isStrongPassword, PASSWORD_HINT } from "@/app/_lib/password";
 import { db } from "@/app/_lib/prisma";
+import { CONSENT_ERROR } from "@/app/_lib/consent";
+import { LEGAL } from "@/app/_lib/legal";
 import { allowSignup } from "@/app/_lib/throttle";
 import { createUserSession, hashPassword } from "@/app/_lib/auth";
 
@@ -22,6 +24,7 @@ export async function POST(request: Request) {
     name?: unknown;
     email?: unknown;
     password?: unknown;
+    accept?: unknown;
   };
   const name = typeof data.name === "string" ? data.name.trim() : "";
   const email =
@@ -38,6 +41,9 @@ export async function POST(request: Request) {
       { error: "Informe nome e e-mail válidos." },
       { status: 400 },
     );
+  }
+  if (data.accept !== "on") {
+    return NextResponse.json({ error: CONSENT_ERROR }, { status: 400 });
   }
   if (!isStrongPassword(password)) {
     return NextResponse.json({ error: PASSWORD_HINT }, { status: 400 });
@@ -59,7 +65,13 @@ export async function POST(request: Request) {
         { status: 409 },
       );
     const user = await db.user.create({
-      data: { name, email, passwordHash: await hashPassword(password) },
+      data: {
+        name,
+        email,
+        passwordHash: await hashPassword(password),
+        acceptedTermsAt: new Date(),
+        acceptedTermsVersion: LEGAL.version,
+      },
       select: { id: true, name: true, email: true },
     });
     await createUserSession(user.id);

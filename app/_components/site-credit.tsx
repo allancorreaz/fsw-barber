@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookiePreferences } from "./cookie-banner";
 
 const linkClass =
   "rounded transition hover:text-[#d4d4d8] focus-visible:outline-2 focus-visible:outline-[#d4d4d8]";
@@ -29,6 +30,17 @@ export function SiteCredit() {
       >
         Sobre o projeto
       </Link>
+      {[
+        ["/termos", "Termos"],
+        ["/privacidade", "Privacidade"],
+        ["/cookies", "Cookies"],
+        ["/reembolso", "Reembolso"],
+      ].map(([href, label]) => (
+        <Link key={href} href={href} className={linkClass}>
+          {label}
+        </Link>
+      ))}
+      <CookiePreferences className={linkClass} />
     </div>
   );
 }

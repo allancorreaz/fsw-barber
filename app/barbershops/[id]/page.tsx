@@ -1,4 +1,5 @@
 import { Flash } from "@/app/_components/flash";
+import { ConsentCheckbox } from "@/app/_components/consent-checkbox";
 import { CpfInput } from "@/app/_components/cpf-input";
 import { getPaymentProvider, hasOnlinePayments } from "@/app/_lib/payments";
 import Link from "next/link";
@@ -304,6 +305,7 @@ export default async function BarbershopDetailsPage({
                                 value={plan.id}
                               />
                               {needsDocument && <CpfInput className="mb-3" />}
+                              <ConsentCheckbox recurring="Cobrança automática todo mês, até você cancelar." />
                               <button className="accent-button w-full rounded-xl px-4 py-3 text-sm font-bold">
                                 Assinar
                               </button>
