@@ -62,6 +62,8 @@ model User {
   emailVerified DateTime?
   image         String?
   passwordHash  String?
+  acceptedTermsAt      DateTime?
+  acceptedTermsVersion String?
   bookings      Booking[]
   memberships   BarbershopMember[]
   accounts      Account[]

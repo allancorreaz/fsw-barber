@@ -2,6 +2,7 @@
 
 import { OWNER_ONLY, assertBarbershopRole } from "@/app/_lib/access";
 import { runAction, text } from "@/app/_lib/actions";
+import { assertAccepted, recordConsent } from "@/app/_lib/consent";
 import {
   startSaasPixCheckout,
   startSaasRecurringCheckout,
@@ -18,6 +19,8 @@ export async function subscribeSaasWithCard(
     const { user } = await assertBarbershopRole(barbershopId, OWNER_ONLY, {
       allowSuspended: true,
     });
+    assertAccepted(form);
+    await recordConsent(user.id);
     return {
       redirectTo: await startSaasRecurringCheckout(
         barbershopId,
@@ -33,6 +36,8 @@ export async function paySaasWithPix(barbershopId: string, form: FormData) {
     const { user } = await assertBarbershopRole(barbershopId, OWNER_ONLY, {
       allowSuspended: true,
     });
+    assertAccepted(form);
+    await recordConsent(user.id);
     return {
       redirectTo: await startSaasPixCheckout(
         barbershopId,
