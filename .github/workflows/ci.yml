@@ -58,6 +58,6 @@ jobs:
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/barber?schema=public
 
       - name: Tests
-        run: npm run test:billing
+        run: npm run test:billing && npm run test:unit
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/barber?schema=public
