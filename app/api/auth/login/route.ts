@@ -44,10 +44,16 @@ export async function POST(request: Request) {
       where: { email },
       select: { id: true, name: true, email: true, passwordHash: true },
     });
-    if (
-      !user?.passwordHash ||
-      !(await verifyPassword(password, user.passwordHash))
-    ) {
+    // Sem conta, confere contra um hash fictício: o tempo de resposta não
+    // revela se o e-mail está cadastrado.
+    const DUMMY_HASH =
+      "scrypt:00000000000000000000000000000000:" +
+      "00".repeat(64);
+    const passwordOk = await verifyPassword(
+      password,
+      user?.passwordHash ?? DUMMY_HASH,
+    );
+    if (!user?.passwordHash || !passwordOk) {
       await recordFailure(key);
       return NextResponse.json(
         { error: "E-mail ou senha incorretos." },
