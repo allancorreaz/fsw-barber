@@ -7,6 +7,7 @@ const linkClass =
 export function SiteCredit() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 border-t border-white/10 bg-[#171717] px-4 py-5 text-sm text-neutral-400">
+      <span className="rounded-full border border-white/20 px-2.5 py-1 text-xs font-semibold">Em desenvolvimento</span>
       <span>
         Desenvolvido por{" "}
         <a

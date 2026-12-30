@@ -72,7 +72,7 @@ export default function AboutPage() {
       <p className="mt-4 leading-7 text-neutral-300">
         Uma plataforma para barbearias venderem planos por assinatura e
         organizarem agenda, equipe, estoque, vendas e financeiro em um só lugar.
-        Funciona direto no navegador, no celular ou no computador.
+        Funciona direto no navegador, no celular ou no computador. O projeto está em desenvolvimento e em validação: ainda não está aberto ao público nem cobrando clientes reais.
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">

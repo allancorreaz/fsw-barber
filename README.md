@@ -2,6 +2,8 @@
 
 Plataforma de descoberta e agendamento de serviços de barbearia, em evolução para um SaaS multiempresa.
 
+> **Status: em desenvolvimento.** Publicado em https://fsw-barber-iota.vercel.app para validação. Ainda não está aberto ao público nem cobrando clientes reais: pagamentos precisam de validação em sandbox e o envio de e-mail transacional não está ligado.
+
 ## Visão do produto
 
 - **Clientes:** veem todas as barbearias num raio de 10 km. As cadastradas mostram detalhes, avaliações e planos; as demais aparecem com aviso de que não têm cadastro. Só quem assina um plano da barbearia consegue ver os barbeiros e horários livres e agendar.
@@ -49,9 +51,12 @@ As integrações de pagamento (Asaas, padrão, e Mercado Pago) estão implementa
 ### Pendências antes de abrir ao público
 
 - [ ] Validar o Asaas no sandbox real: conectar a barbearia, assinar um plano, pagar e conferir o webhook.
-- [ ] Publicar termos de uso e política de privacidade (o sistema recebe nome, e-mail, telefone e CPF).
 - [ ] Envio de e-mail (hoje a redefinição de senha passa pelo suporte).
 
 ## Qualidade
 
-A integração contínua executa instalação, geração do Prisma Client, lint, build, verificação de tipos, migrations e testes. `npm run test:billing` cobre a lógica de cobrança.
+A integração contínua executa instalação, geração do Prisma Client, lint, build, verificação de tipos, migrations e testes. `npm run test:billing` cobre a lógica de cobrança e `npm run test:unit` cobre regras de agenda, importação e formatação. `npm run test:security` roda contra um servidor local.
+
+## Privacidade e consentimento
+
+Páginas públicas de [termos](https://fsw-barber-iota.vercel.app/termos), [privacidade](https://fsw-barber-iota.vercel.app/privacidade), [cookies](https://fsw-barber-iota.vercel.app/cookies) e [reembolso](https://fsw-barber-iota.vercel.app/reembolso). O banner de cookies oferece aceitar, recusar e personalizar (a medição de visitas só carrega com aceite). Cadastro e cobranças recorrentes exigem aceite dos termos, registrado com data e versão no banco.
