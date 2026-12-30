@@ -13,7 +13,7 @@ const sections: [string, string][] = [
   ],
   [
     "Medição de visitas (opcional)",
-    `Vercel Web Analytics, que conta visitas sem usar cookies. Só é carregado se você tocar em Aceitar.`,
+    `Vercel Web Analytics, que conta visitas sem usar cookies. Só é carregado se você tocar em Aceitar ou ligar a opção em Personalizar.`,
   ],
   ["O que não usamos", `Não há pixel da Meta, Google Analytics nem anúncios.`],
   ["Mudar sua escolha", `Use o link "Preferências de cookies" no rodapé.`],
