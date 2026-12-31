@@ -29,6 +29,8 @@ export type AssistantReply = {
   pending?: PendingAction;
   /** Desfazer disponível para a última ação executada. */
   undo?: UndoAction;
+  /** Planos reais do banco (descoberta consultiva indica sem inventar preço). */
+  plans?: Array<{ name: string; price: number; maxProfessionals: number | null }>;
 };
 
 export type PendingAction =
@@ -105,6 +107,11 @@ export async function plansReply(): Promise<AssistantReply> {
       "Nenhum plano oferece hoje: " + NOT_OFFERED.join("; ") + ".",
     ],
     link: { href: "/#planos", label: "Comparar na página de planos" },
+    plans: plans.map((plan) => ({
+      name: plan.name,
+      price: Number(plan.price),
+      maxProfessionals: plan.maxProfessionals,
+    })),
   };
 }
 
