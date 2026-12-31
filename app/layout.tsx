@@ -8,11 +8,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Barber — Encontre sua barbearia",
+    default: "Barber — Sistema para barbearias",
     template: "%s | Barber",
   },
   description:
-    "Encontre barbearias, conheça serviços e organize seus próximos agendamentos em um só lugar.",
+    "Agenda, atendimento sem horário marcado, caixa, estoque e planos de assinatura para barbearias. 14 dias grátis.",
 };
 
 export default function RootLayout({

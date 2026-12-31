@@ -12,7 +12,6 @@ const sections: Array<{ title: string; items: string[] }> = [
   {
     title: "Para o cliente",
     items: [
-      "Encontra barbearias perto de onde está.",
       "Assina um plano mensal da barbearia escolhida.",
       "Vê somente os dias e horários que o barbeiro abriu.",
       "Mantém um agendamento em aberto por vez.",
@@ -72,7 +71,9 @@ export default function AboutPage() {
       <p className="mt-4 leading-7 text-neutral-300">
         Uma plataforma para barbearias venderem planos por assinatura e
         organizarem agenda, equipe, estoque, vendas e financeiro em um só lugar.
-        Funciona direto no navegador, no celular ou no computador. O projeto está em desenvolvimento e em validação: ainda não está aberto ao público nem cobrando clientes reais.
+        Funciona direto no navegador, no celular ou no computador. O projeto
+        está em desenvolvimento e em validação: ainda não está aberto ao público
+        nem cobrando clientes reais.
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">

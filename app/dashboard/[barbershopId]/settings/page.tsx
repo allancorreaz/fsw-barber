@@ -222,7 +222,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
           <HelpTip
             topic="settings"
             title="Dados da barbearia"
-            text="Nome, contato, endereço e localização que os clientes veem. A localização faz a barbearia aparecer na busca próxima."
+            text="Nome, contato, endereço e localização que os clientes veem."
           />
         </div>
         <label className="text-sm">
