@@ -18,6 +18,7 @@ import {
 } from "@/app/_lib/format";
 import { db } from "@/app/_lib/prisma";
 import { expireStaleRequests } from "@/app/_lib/booking-policy";
+import { WalkIns } from "@/app/_components/walk-ins";
 import { Waitlist } from "@/app/_components/waitlist";
 import { markServicePaid, resendReceipt, updateBookingStatus } from "./actions";
 import { CalendarLink } from "@/app/_components/calendar-link";
@@ -155,6 +156,14 @@ export default async function AgendaPage({ params, searchParams }: Props) {
       <Flash ok={query.ok} error={query.error} />
       <AgendaReleases barbershopId={barbershopId} professionals={canOpen} />
       {isFrontDesk && <Waitlist barbershopId={barbershopId} />}
+      <WalkIns
+        barbershopId={barbershopId}
+        returnTo={keep({ date })}
+        from={dayStart}
+        to={dayEnd}
+        ownId={mine?.id}
+        frontDesk={isFrontDesk}
+      />
 
       <form className="mb-6 flex flex-wrap items-end gap-3" action={base}>
         <label className="text-xs text-neutral-400">

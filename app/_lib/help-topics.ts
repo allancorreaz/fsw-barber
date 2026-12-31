@@ -38,6 +38,7 @@ export const HELP_TOPICS = [
       "Chegou um pedido: toque em Confirmar.",
       "O cliente sentou na cadeira: toque em Iniciar. Terminou: toque em Concluir. Os insumos do serviço saem do estoque.",
       "O cliente não apareceu: toque em Não veio.",
+      "Chegou alguém sem marcar: em Atendimento sem agendamento, escolha serviço, profissional e pagamento e toque em Registrar.",
       "Cliente pagou na hora: escolha Pix, Cartão ou Dinheiro e toque em Registrar pagamento.",
       "Há alguém na lista de espera e abriu vaga: toque em Oferecer e depois em Avisar por e-mail.",
       "Para tirar um horário liberado, toque em Fechar. O que já foi marcado continua.",

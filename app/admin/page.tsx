@@ -56,6 +56,11 @@ export default async function AdminPage({
       ? computePlatformState(shop.saasSubscription)
       : ("trial" as const),
   }));
+  const order = { suspended: 0, grace: 1, trial: 2, active: 3 };
+  rows.sort((a, b) => order[a.state] - order[b.state]);
+  const late = rows.filter(
+    (row) => row.state === "grace" || row.state === "suspended",
+  ).length;
   const paying = rows.filter((row) => row.state === "active").length;
   const mrr = rows
     .filter((row) => row.state === "active")
@@ -80,8 +85,8 @@ export default async function AdminPage({
       </header>
       <h1 className="mt-8 text-3xl font-black">Barbearias na plataforma</h1>
       <p className="mt-2 text-sm text-neutral-400">
-        {shops.length} cadastradas · {paying} pagantes · {brl(mrr)}/mês
-        recorrente
+        {shops.length} cadastradas · {late} atrasadas ou suspensas · {paying}{" "}
+        pagantes · {brl(mrr)}/mês recorrente
       </p>
       <div className="mt-6">
         <Flash ok={query.ok} error={query.error} />
