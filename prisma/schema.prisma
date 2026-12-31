@@ -344,6 +344,7 @@ model SaasPlan {
   price Decimal @db.Decimal(10,2)
   cycle BillingCycle @default(MONTHLY)
   active Boolean @default(true)
+  maxProfessionals Int?
   features Json
   subscriptions SaasSubscription[]
   createdAt DateTime @default(now())

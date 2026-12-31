@@ -1,6 +1,7 @@
 "use server";
 
 import type { MemberRole } from "@prisma/client";
+import { assertProfessionalSlot } from "@/app/_lib/plan-limits";
 import { MANAGEMENT, assertBarbershopRole } from "@/app/_lib/access";
 import { runAction, text } from "@/app/_lib/actions";
 import { db } from "@/app/_lib/prisma";
@@ -46,10 +47,12 @@ export async function addTeamMember(barbershopId: string, form: FormData) {
           const existing = await tx.professional.findFirst({
             where: { barbershopId, userId: user.id },
           });
-          if (!existing)
+          if (!existing) {
+            await assertProfessionalSlot(barbershopId, tx);
             await tx.professional.create({
               data: { barbershopId, userId: user.id, name: user.name, email },
             });
+          }
         } else {
           const professional = await tx.professional.findFirst({
             where: { id: professionalId, barbershopId },

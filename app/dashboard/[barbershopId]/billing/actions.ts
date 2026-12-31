@@ -4,6 +4,7 @@ import { OWNER_ONLY, assertBarbershopRole } from "@/app/_lib/access";
 import { runAction, text } from "@/app/_lib/actions";
 import { assertAccepted, recordConsent } from "@/app/_lib/consent";
 import {
+  changeSaasPlan,
   startSaasPixCheckout,
   startSaasRecurringCheckout,
   syncSaasSubscription,
@@ -55,5 +56,15 @@ export async function refreshSaasStatus(barbershopId: string) {
     });
     await syncSaasSubscription(barbershopId);
     return "Status atualizado.";
+  });
+}
+
+export async function choosePlan(barbershopId: string, form: FormData) {
+  await runAction(path(barbershopId), async () => {
+    await assertBarbershopRole(barbershopId, OWNER_ONLY, {
+      allowSuspended: true,
+    });
+    const name = await changeSaasPlan(barbershopId, text(form, "planId", 60));
+    return `Plano alterado para ${name}.`;
   });
 }

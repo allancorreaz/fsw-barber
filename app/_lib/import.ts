@@ -1,3 +1,4 @@
+import { assertProfessionalSlot } from "@/app/_lib/plan-limits";
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import {
@@ -108,7 +109,8 @@ const importers: Record<ImportType, Importer> = {
       tx.professional.findMany({ where: { barbershopId } }),
       tx.barbershopService.findMany({ where: { barbershopId, active: true } }),
     ]);
-    return createMissing(rows, existing, "nome", (row) => {
+    return createMissing(rows, existing, "nome", async (row) => {
+      await assertProfessionalSlot(barbershopId, tx);
       const email = row.values.email.toLowerCase();
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
         fail(row, "e-mail inválido.");

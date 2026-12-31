@@ -46,8 +46,14 @@ export function computePlatformState(
   return "suspended";
 }
 
-async function saasPlanId(tx: Tx) {
-  const plan = await tx.saasPlan.upsert({
+/** Plano de entrada: o ativo mais barato. */
+async function defaultSaasPlan(tx: Tx) {
+  const active = await tx.saasPlan.findFirst({
+    where: { active: true },
+    orderBy: { price: "asc" },
+  });
+  if (active) return active;
+  return tx.saasPlan.upsert({
     where: { name: SAAS.planName },
     create: {
       name: SAAS.planName,
@@ -56,9 +62,7 @@ async function saasPlanId(tx: Tx) {
       features: { all: true },
     },
     update: {},
-    select: { id: true },
   });
-  return plan.id;
 }
 
 /** Cria o período de teste grátis da barbearia, se ainda não existir. */
@@ -71,12 +75,13 @@ export async function ensureSaasSubscription(
   });
   if (existing) return existing;
   const now = new Date();
+  const plan = await defaultSaasPlan(tx);
   return tx.saasSubscription.create({
     data: {
       barbershopId,
-      planId: await saasPlanId(tx),
+      planId: plan.id,
       status: "PENDING",
-      amount: SAAS.price,
+      amount: plan.price,
       cycle: "MONTHLY",
       currentPeriodStart: now,
       currentPeriodEnd: new Date(now.getTime() + SAAS.trialDays * DAY),
