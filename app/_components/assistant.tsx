@@ -279,7 +279,7 @@ export function Assistant() {
         const comando = comandoDoFluxo(fluxo);
         setFluxo(null);
         pushReply({ title: "Conferindo no servidor", lines: ["Vou conferir cadastro, preço e horário livre. Nada é agendado antes da sua confirmação final."] });
-        await ask(comando, true);
+        await askAssistant(comando, true);
         return;
       }
       pushReply({ title: "Resumo", lines: ["Neste passo é só Confirmar, Corrigir ou Cancelar.", perguntaDoPasso(fluxo)] });
@@ -319,7 +319,7 @@ export function Assistant() {
     }
     setPending(null);
     pushReply({ title: "Corrigir", lines: ["Cancelei essa conclusão. Veja a agenda de hoje e diga o nome do cliente certo."] });
-    void ask("Agenda de hoje", true);
+    void askAssistant("Agenda de hoje", true);
   }
 
   function correctPendingField(campo: "dia" | "hora", valor: string) {
@@ -341,7 +341,7 @@ export function Assistant() {
     });
   }
 
-  async function ask(text: string, internal = false) {
+  async function askAssistant(text: string, internal = false) {
     const intent = parseAssistantIntent(
       text,
       new Date().toISOString().slice(0, 10),
@@ -493,20 +493,7 @@ export function Assistant() {
       })}
     </div>
   );
-  const dataChips = (labels: string[]) => (
-    <div className="flex flex-wrap gap-2">
-      {labels.map((label) => (
-        <button
-          key={label}
-          type="button"
-          className={chip}
-          onClick={() => ask(label)}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
+
 
   if (!open)
     return (
@@ -580,7 +567,20 @@ export function Assistant() {
             ? "Pergunte pelos números da barbearia, peça uma ação ou escolha um assunto. Para parar qualquer ação: botão PARAR, escrever para/cancela ou apertar Esc."
             : "Posso explicar o sistema, comparar os planos com os valores reais e responder dúvidas. Dados da barbearia só dentro do painel, com login."}
         </p>
-        {!pending && dataChips(chipsContextuais(contextoChips()))}
+        {!pending && (
+          <div className="flex flex-wrap gap-2">
+            {chipsContextuais(contextoChips()).map((label) => (
+              <button
+                key={label}
+                type="button"
+                className={chip}
+                onClick={() => void askAssistant(label)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         {!fluxo && !pending && faqChips(suggestions(pathname))}
         {messages.map((message, index) =>
           message.from === "user" ? (
@@ -755,7 +755,7 @@ export function Assistant() {
             <button
               key={rotulo}
               type="button"
-              onClick={() => void ask(rotulo)}
+              onClick={() => void askAssistant(rotulo)}
               className="min-h-11 rounded-full border border-white/15 px-4 text-xs font-semibold hover:bg-white/5"
             >
               {rotulo}
@@ -794,7 +794,7 @@ export function Assistant() {
           const text = question.trim();
           if (!text) return;
           setQuestion("");
-          void ask(text);
+          void askAssistant(text);
         }}
       >
         <input
