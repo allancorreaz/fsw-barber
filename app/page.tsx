@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getCurrentUser } from "@/app/_lib/auth";
 import { SAAS } from "@/app/_lib/config";
@@ -7,52 +8,89 @@ import {
   Banknote,
   CalendarDays,
   Check,
+  LifeBuoy,
   Package,
   Repeat,
   Users,
-  Zap,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-const features = [
+const modules = [
   {
     icon: CalendarDays,
-    title: "Agenda do seu jeito",
-    text: "Você libera dias e horários. O cliente marca pelo link da sua barbearia e recebe o horário no calendário.",
-  },
-  {
-    icon: Zap,
-    title: "Sem horário marcado",
-    text: "Chegou e sentou? Registre serviço, barbeiro e pagamento em poucos toques.",
+    title: "Agenda e atendimento",
+    items: [
+      "Você libera os dias e horários de cada barbeiro",
+      "Cliente marca pelo link da sua barbearia",
+      "Confirmar, iniciar, concluir e marcar falta",
+      "Atendimento sem horário marcado",
+      "Lista de espera com aviso por e-mail",
+      "Regras de antecedência, faltas e prazo",
+      "Horários no calendário do iPhone ou Google",
+    ],
   },
   {
     icon: Repeat,
-    title: "Planos de assinatura",
-    text: "Venda pacotes mensais e saiba quem está em dia. Cobrança on-line pela sua conta Asaas.",
+    title: "Assinaturas de clientes",
+    items: [
+      "Planos mensais com serviços inclusos",
+      "Atendimentos limitados ou ilimitados",
+      "Cobrança no cartão pela sua conta Asaas",
+      "Registro de assinatura paga no balcão",
+      "Quem está ativo, atrasado ou cancelado",
+    ],
   },
   {
     icon: Banknote,
     title: "Caixa e financeiro",
-    text: "Abertura, entradas, saídas e quanto entrou por forma de pagamento e por barbeiro.",
+    items: [
+      "Abertura, entradas, saídas e fechamento",
+      "Diferença entre o contado e o esperado",
+      "Receita por dia e por forma de pagamento",
+      "Planos, avulsos e produtos separados",
+      "Ranking de clientes",
+      "Comprovante por e-mail (sem valor fiscal)",
+    ],
   },
   {
     icon: Package,
     title: "Vendas e estoque",
-    text: "Bebidas, produtos e insumos, com baixa automática pelo serviço feito.",
+    items: [
+      "Venda de bebidas e produtos no balcão",
+      "Estoque mínimo com aviso para repor",
+      "Compra, ajuste e cancelamento de venda",
+      "Insumos baixados a cada serviço concluído",
+    ],
   },
   {
     icon: Users,
-    title: "Equipe com acessos",
-    text: "Jornada, folgas e permissões: cada pessoa vê só o que precisa.",
+    title: "Equipe e acessos",
+    items: [
+      "Jornada, intervalo e folgas",
+      "Perfis de gerente, recepção e barbeiro",
+      "Cada pessoa vê só o que precisa",
+      "Agenda do barbeiro no celular dele",
+    ],
+  },
+  {
+    icon: LifeBuoy,
+    title: "Dados e suporte",
+    items: [
+      "Importação por planilha com modelos prontos",
+      "Exportação dos seus dados",
+      "Demonstração com dados fictícios",
+      "Assistente, central de ajuda e tour do painel",
+    ],
   },
 ];
 
-const extras = [
-  "Lista de espera com aviso por e-mail",
-  "Comprovante por e-mail (sem valor fiscal)",
-  "Importação e exportação dos seus dados",
-  "Central de ajuda com passo a passo",
+const screens = [
+  ["visao", "Resumo do dia", "Atendimentos, pendências e assinantes."],
+  ["agenda", "Agenda", "Cada horário com cliente, serviço e pagamento."],
+  ["financeiro", "Financeiro", "Quanto entrou e de onde veio."],
+  ["estoque", "Estoque", "O que repor e o que foi vendido."],
+  ["cliente", "Página do cliente", "O link que você manda para os clientes."],
 ];
 
 const steps = [
@@ -99,6 +137,9 @@ export default async function Home() {
             barber<span className="accent-text">.</span>
           </Link>
           <nav className="hidden gap-8 text-sm text-neutral-400 md:flex">
+            <a href="#telas" className="hover:text-white">
+              Telas
+            </a>
             <a href="#funcionalidades" className="hover:text-white">
               Funcionalidades
             </a>
@@ -118,14 +159,17 @@ export default async function Home() {
         </div>
       </header>
 
-      <section className="container-shell py-16 text-center md:py-24">
-        <h1 className="mx-auto max-w-3xl text-4xl leading-[1.06] font-black tracking-[-0.055em] sm:text-6xl">
+      <section className="container-shell py-14 text-center md:py-20">
+        <p className="eyebrow text-xs font-bold tracking-[0.2em] text-neutral-400 uppercase">
+          Sistema para barbearias
+        </p>
+        <h1 className="mx-auto mt-4 max-w-3xl text-4xl leading-[1.06] font-black tracking-[-0.055em] sm:text-6xl">
           Sua barbearia organizada,{" "}
           <span className="accent-text">do horário ao caixa.</span>
         </h1>
         <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-neutral-400 sm:text-lg">
-          Um sistema feito para o celular, para quem trabalha com hora marcada
-          ou por ordem de chegada.
+          Agenda, assinaturas, caixa, estoque e equipe em um só lugar. Funciona
+          no celular e no computador, com hora marcada ou por ordem de chegada.
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
@@ -135,40 +179,107 @@ export default async function Home() {
             {cta}
           </Link>
           <a
-            href="#planos"
+            href="#telas"
             className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-white/15 px-7 text-sm font-semibold sm:w-auto"
           >
-            Ver planos
+            Ver o sistema por dentro
           </a>
+        </div>
+        <div className="relative mx-auto mt-12 max-w-4xl pb-6 sm:pr-10">
+          <div className="overflow-hidden rounded-xl border border-white/15 shadow-2xl">
+            <Image
+              src="/telas/visao-pc.jpg"
+              alt="Painel da barbearia no computador, com dados fictícios"
+              width={1280}
+              height={800}
+              priority
+              className="h-auto w-full"
+            />
+          </div>
+          <div className="absolute right-0 bottom-0 w-1/4 overflow-hidden rounded-2xl border-4 border-neutral-700 shadow-2xl">
+            <Image
+              src="/telas/visao-cel.jpg"
+              alt="O mesmo painel no celular"
+              width={780}
+              height={1560}
+              sizes="25vw"
+              className="h-auto w-full"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="telas"
+        className="border-t border-white/[0.07] bg-white/[0.015] py-16"
+      >
+        <div className="container-shell">
+          <h2 className="text-3xl font-black tracking-[-0.05em]">
+            Veja por dentro
+          </h2>
+          <p className="mt-2 text-sm text-neutral-400">
+            Telas reais do sistema, no computador e no celular, com dados
+            fictícios.
+          </p>
+          <div className="mt-10 space-y-14">
+            {screens.map(([id, title, text]) => (
+              <figure key={id}>
+                <figcaption className="mb-4">
+                  <h3 className="text-lg font-bold">{title}</h3>
+                  <p className="text-sm text-neutral-400">{text}</p>
+                </figcaption>
+                <div className="flex items-start gap-3 sm:gap-6">
+                  <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-white/15">
+                    <Image
+                      src={`/telas/${id}-pc.jpg`}
+                      alt={`${title} no computador`}
+                      width={1280}
+                      height={800}
+                      sizes="(min-width: 768px) 75vw, 70vw"
+                      className="h-auto w-full"
+                    />
+                  </div>
+                  <div className="w-[27%] max-w-52 shrink-0 overflow-hidden rounded-2xl border-4 border-neutral-700">
+                    <Image
+                      src={`/telas/${id}-cel.jpg`}
+                      alt={`${title} no celular`}
+                      width={780}
+                      height={1560}
+                      sizes="(min-width: 768px) 208px, 27vw"
+                      className="h-auto w-full"
+                    />
+                  </div>
+                </div>
+              </figure>
+            ))}
+          </div>
         </div>
       </section>
 
       <section
         id="funcionalidades"
-        className="border-y border-white/[0.07] bg-white/[0.015] py-16"
+        className="border-y border-white/[0.07] py-16"
       >
         <div className="container-shell">
           <h2 className="text-3xl font-black tracking-[-0.05em]">
-            Tudo o que você controla
+            Todas as funcionalidades
           </h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map(({ icon: Icon, title, text }) => (
+            {modules.map(({ icon: Icon, title, items }) => (
               <article key={title} className="surface rounded-2xl p-6">
                 <Icon size={22} className="accent-text" />
                 <h3 className="mt-4 text-lg font-bold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-neutral-400">
-                  {text}
-                </p>
+                <ul className="mt-3 space-y-2 text-sm leading-6 text-neutral-400">
+                  {items.map((item) => (
+                    <li key={item} className="flex gap-2">
+                      <Check size={15} className="accent-text mt-1 shrink-0" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
               </article>
             ))}
           </div>
-          <ul className="mt-6 grid gap-2 text-sm text-neutral-300 sm:grid-cols-2">
-            {extras.map((item) => (
-              <li key={item} className="flex items-center gap-2">
-                <Check size={16} className="accent-text shrink-0" /> {item}
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
@@ -196,7 +307,8 @@ export default async function Home() {
           <div className="container-shell">
             <h2 className="text-3xl font-black tracking-[-0.05em]">Planos</h2>
             <p className="mt-2 text-sm text-neutral-400">
-              Todos com as mesmas funcionalidades. Muda o tamanho da equipe.
+              Os três incluem tudo o que está listado acima. Muda o tamanho da
+              equipe. {SAAS.trialDays} dias grátis.
             </p>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               {plans.map((plan) => (
@@ -212,6 +324,24 @@ export default async function Home() {
                   <p className="mt-2 text-sm text-neutral-400">
                     {plan.description}
                   </p>
+                  <ul className="mt-4 space-y-2 border-t border-white/10 pt-4 text-sm text-neutral-300">
+                    {[
+                      plan.maxProfessionals === null
+                        ? "Profissionais sem limite"
+                        : plan.maxProfessionals === 1
+                          ? "1 profissional"
+                          : `Até ${plan.maxProfessionals} profissionais`,
+                      ...modules.map((module) => module.title),
+                    ].map((item) => (
+                      <li key={item} className="flex gap-2">
+                        <Check
+                          size={15}
+                          className="accent-text mt-0.5 shrink-0"
+                        />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
                   <Link
                     href={start}
                     className="accent-button mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-xl text-sm font-bold"
