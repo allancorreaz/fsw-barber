@@ -119,7 +119,7 @@ export default function AboutPage() {
                 <a
                   href={url}
                   target="_blank"
-                  rel="noopener"
+                  rel="noopener noreferrer"
                   className="underline underline-offset-4 hover:text-white"
                 >
                   {label}

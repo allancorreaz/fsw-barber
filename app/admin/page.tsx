@@ -193,7 +193,7 @@ export default async function AdminPage({
                     <a
                       href={`https://wa.me/55${digits}?text=${encodeURIComponent(charge)}`}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="rounded-lg border border-white/10 px-3 py-1.5 text-xs"
                     >
                       Cobrar no WhatsApp

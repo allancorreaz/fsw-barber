@@ -136,7 +136,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
                 <a
                   href="https://www.asaas.com"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="underline"
                 >
                   asaas.com

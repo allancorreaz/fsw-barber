@@ -339,7 +339,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                         <a
                           href={barbershop.website}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-[#d4d4d8]"
                         >
                           <ExternalLink size={13} /> Site
@@ -353,7 +353,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                       <a
                         href={barbershop.mapsUrl}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 font-semibold text-[#d4d4d8] hover:underline"
                       >
                         <Navigation size={13} /> Como chegar
@@ -362,7 +362,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
                         <a
                           href={barbershop.sourceUrl}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 text-neutral-500 hover:text-neutral-300"
                         >
                           <ExternalLink size={13} />{" "}
@@ -396,7 +396,7 @@ export function NearbyBarbershops({ radiusKm }: { radiusKm: number }) {
           <a
             href="https://www.openstreetmap.org/copyright"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="underline hover:text-neutral-400"
           >
             © OpenStreetMap contributors

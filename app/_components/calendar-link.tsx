@@ -39,7 +39,7 @@ export async function CalendarLink({ kind, id, returnTo, title }: Props) {
             <a
               href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className={link}
             >
               Adicionar no Google Agenda

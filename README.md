@@ -2,7 +2,7 @@
 
 Plataforma de descoberta e agendamento de serviços de barbearia, em evolução para um SaaS multiempresa.
 
-> **Status: em desenvolvimento.** Publicado em https://fsw-barber-iota.vercel.app para validação. Ainda não está aberto ao público nem cobrando clientes reais: pagamentos precisam de validação em sandbox e o envio de e-mail transacional não está ligado.
+> **Status: em desenvolvimento.** [Site publicado](https://fsw-barber-iota.vercel.app) para validação. Ainda não está aberto ao público nem cobrando clientes reais: pagamentos precisam de validação em sandbox e o envio de e-mail transacional não está ligado.
 
 ## Visão do produto
 
