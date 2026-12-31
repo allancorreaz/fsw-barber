@@ -5,6 +5,17 @@ import { useEffect, useRef, useState } from "react";
 import { Expand, MessageCircle, Minimize2, Send, X } from "lucide-react";
 import { answerById, findAnswers, type Answer } from "@/app/_lib/assistant";
 import { parseAssistantIntent } from "@/app/_lib/assistant-intents";
+import {
+  avancarFluxo,
+  chipsContextuais,
+  comandoDoFluxo,
+  corrigirFluxo,
+  novoFluxoAgendar,
+  perguntaDoPasso,
+  recuperacao,
+  resumoCancelamento,
+  type FluxoAgendar,
+} from "@/app/_lib/assistant-chips";
 import type {
   AssistantReply,
   PendingAction,
@@ -16,15 +27,13 @@ type Message =
   | { from: "bot"; answer?: Answer; related: Answer[] }
   | { from: "bot"; reply: AssistantReply };
 
-const DATA_CHIPS = [
-  "Agenda de hoje",
-  "Como está o caixa?",
-  "Estoque baixo",
-  "Clientes sumidos",
-  "Quanto entrou este mês?",
-  "Quais são os planos?",
+const CAMPOS_FLUXO: Array<[keyof FluxoAgendar["escolhas"], string]> = [
+  ["cliente", "Cliente"],
+  ["servico", "Serviço"],
+  ["barbeiro", "Barbeiro"],
+  ["dia", "Dia"],
+  ["hora", "Hora"],
 ];
-const PUBLIC_CHIPS = ["Quais são os planos?", "O que o sistema faz?"];
 
 function suggestions(pathname: string) {
   const [, area, shop, tab] = pathname.split("/");
@@ -54,13 +63,22 @@ export function Assistant() {
   const [typing, setTyping] = useState(false);
   const [acting, setActing] = useState(false);
   const [pending, setPending] = useState<PendingAction | null>(null);
+  const [assunto, setAssunto] = useState<string | undefined>(undefined);
+  const [cliente, setCliente] = useState<string | undefined>(undefined);
+  const [respondidos, setRespondidos] = useState<string[]>([]);
+  const [fluxo, setFluxo] = useState<FluxoAgendar | null>(null);
+  const [corrigindoCampo, setCorrigindoCampo] = useState(false);
+  const [menuCorrigir, setMenuCorrigir] = useState(false);
+  const [corrigirPending, setCorrigirPending] = useState<
+    null | "menu" | "dia" | "hora"
+  >(null);
   const [undo, setUndo] = useState<UndoAction | null>(null);
   const stopRef = useRef(false);
   const panelRef = useRef<HTMLElement>(null);
   const end = useRef<HTMLParagraphElement>(null);
-  const [, area, shop] = pathname.split("/");
+  const [, area, shop, tab] = pathname.split("/");
   const panel = area === "dashboard" && shop ? `/dashboard/${shop}` : "";
-  const busy = typing || acting || !!pending;
+  const busy = typing || acting || !!pending || !!fluxo;
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "start" });
@@ -90,7 +108,16 @@ export function Assistant() {
   }
 
   function stop(source: "button" | "command" | "esc") {
+    if (fluxo) {
+      const atual = fluxo;
+      setFluxo(null);
+      setCorrigindoCampo(false);
+      setMenuCorrigir(false);
+      pushReply({ title: "Cancelei o fluxo", lines: [resumoCancelamento(atual)] });
+      return true;
+    }
     if (pending) {
+      setCorrigirPending(null);
       setPending(null);
       pushReply({
         title: "Cancelei",
@@ -191,16 +218,160 @@ export function Assistant() {
     return data as AssistantReply;
   }
 
-  async function ask(text: string) {
+  function contextoChips() {
+    return {
+      panel: panel !== "",
+      tab,
+      assunto,
+      cliente,
+      pending: !!pending,
+      fluxo,
+      respondidos,
+    };
+  }
+
+  function startFlow(prefill: FluxoAgendar["escolhas"] = {}) {
+    const novo = novoFluxoAgendar(prefill);
+    setFluxo(novo);
+    setMenuCorrigir(false);
+    setCorrigindoCampo(false);
+    pushReply({ title: "Agendar guiado", lines: [perguntaDoPasso(novo)] });
+  }
+
+  async function answerFlow(text: string) {
+    if (!fluxo) return;
+    setMessages((list) => [...list, { from: "user", text }]);
+    const intent = parseAssistantIntent(text, new Date().toISOString().slice(0, 10));
+    if (intent.kind === "naosei") {
+      pushReply({
+        title: "Sem problema",
+        lines: [
+          fluxo.passo === "resumo"
+            ? "Você está no resumo: Confirmar confere no servidor e pede a confirmação final, Corrigir ajusta um campo sem recomeçar e Cancelar não agenda nada."
+            : "Você está neste passo do agendamento guiado; responda só o que ele pede ou toque em Cancelar/PARAR para sair sem agendar nada.",
+          perguntaDoPasso(fluxo),
+        ],
+      });
+      return;
+    }
+    if (menuCorrigir) {
+      const campo = CAMPOS_FLUXO.find(
+        ([, rotulo]) => rotulo.toLowerCase() === text.trim().toLowerCase(),
+      )?.[0];
+      if (!campo) {
+        pushReply({ title: "Corrigir", lines: ["Toque no campo que quer corrigir: Cliente, Serviço, Barbeiro, Dia ou Hora. O resto fica guardado."] });
+        return;
+      }
+      setMenuCorrigir(false);
+      setCorrigindoCampo(true);
+      const volta = corrigirFluxo(fluxo, campo);
+      setFluxo(volta);
+      pushReply({ title: "Corrigir sem recomeçar", lines: [perguntaDoPasso(volta)] });
+      return;
+    }
+    if (fluxo.passo === "resumo") {
+      if (intent.kind === "corrigir") {
+        setMenuCorrigir(true);
+        pushReply({ title: "Corrigir um campo", lines: ["Qual campo quer corrigir? O resto do agendamento fica guardado."] });
+        return;
+      }
+      if (intent.kind === "confirmar") {
+        const comando = comandoDoFluxo(fluxo);
+        setFluxo(null);
+        pushReply({ title: "Conferindo no servidor", lines: ["Vou conferir cadastro, preço e horário livre. Nada é agendado antes da sua confirmação final."] });
+        await ask(comando, true);
+        return;
+      }
+      pushReply({ title: "Resumo", lines: ["Neste passo é só Confirmar, Corrigir ou Cancelar.", perguntaDoPasso(fluxo)] });
+      return;
+    }
+    const valor = text.trim();
+    if (fluxo.passo === "dia" && !/^(hoje|amanhã|amanha|\d{1,2}\/\d{1,2}(\/\d{4})?)$/i.test(valor)) {
+      pushReply({ title: "Dia", lines: ["Escolha Hoje, Amanhã ou escreva a data (ex.: 05/01). Nada foi agendado ainda."] });
+      return;
+    }
+    if (fluxo.passo === "hora" && !/^([01]?\d|2[0-3])[:h]([0-5]\d)?$/.test(valor)) {
+      pushReply({ title: "Hora", lines: ["Escreva a hora assim: 14:00 ou 14h30. Nada foi agendado ainda."] });
+      return;
+    }
+    const escolha =
+      fluxo.passo === "hora"
+        ? valor.replace("h", ":").padEnd(5, "0")
+        : valor;
+    const proximo = corrigindoCampo
+      ? { ...fluxo, passo: "resumo" as const, escolhas: { ...fluxo.escolhas, [fluxo.passo]: escolha } }
+      : avancarFluxo(fluxo, { [fluxo.passo]: escolha });
+    setCorrigindoCampo(false);
+    setFluxo(proximo);
+    if (proximo.escolhas.cliente) setCliente(proximo.escolhas.cliente);
+    pushReply({ title: "Agendar guiado", lines: [perguntaDoPasso(proximo)] });
+  }
+
+  function startCorrectPending() {
+    if (!pending) return;
+    if (pending.type === "create-booking") {
+      setCorrigirPending("menu");
+      pushReply({
+        title: "Corrigir sem recomeçar",
+        lines: ["O que quer corrigir neste agendamento? Cliente, serviço e barbeiro ficam como estão; dia e hora eu ajusto aqui e o servidor reconfere o horário na confirmação."],
+      });
+      return;
+    }
+    setPending(null);
+    pushReply({ title: "Corrigir", lines: ["Cancelei essa conclusão. Veja a agenda de hoje e diga o nome do cliente certo."] });
+    void ask("Agenda de hoje", true);
+  }
+
+  function correctPendingField(campo: "dia" | "hora", valor: string) {
+    if (!pending || pending.type !== "create-booking") return;
+    const data = new Date(pending.dateISO);
+    if (campo === "dia") {
+      const base = new Date();
+      if (valor === "Amanhã") base.setDate(base.getDate() + 1);
+      data.setFullYear(base.getFullYear(), base.getMonth(), base.getDate());
+    } else {
+      const [h, m] = valor.split(":").map(Number);
+      data.setHours(h, m, 0, 0);
+    }
+    setPending({ ...pending, dateISO: data.toISOString(), summary: `${pending.summary} (corrigido: ${campo} para ${valor})` });
+    setCorrigirPending(null);
+    pushReply({
+      title: "Corrigido",
+      lines: [`Ajustei ${campo} para ${valor}, sem recomeçar. Confira o resumo e toque em Confirmar (o servidor reconfere se o horário está livre) ou Cancelar.`],
+    });
+  }
+
+  async function ask(text: string, internal = false) {
     const intent = parseAssistantIntent(
       text,
       new Date().toISOString().slice(0, 10),
     );
     if (intent.kind === "parar") return stop("command");
+    if (fluxo) return answerFlow(text);
     if (intent.kind === "confirmar")
       return pending ? confirmPending() : undefined;
+    if (intent.kind === "corrigir")
+      return pending ? startCorrectPending() : undefined;
     if (intent.kind === "negar") return stop("command");
     if (intent.kind === "desfazer") return undoLast();
+    if (intent.kind === "naosei") {
+      if (!internal) setMessages((list) => [...list, { from: "user", text }]);
+      const rec = recuperacao(contextoChips());
+      pushReply({ title: "Sem problema", lines: [rec.texto] });
+      return;
+    }
+    if (intent.kind === "agendar" && panel && !intent.time) {
+      if (!internal) setMessages((list) => [...list, { from: "user", text }]);
+      setAssunto("agenda");
+      startFlow(cliente ? { cliente } : {});
+      return;
+    }
+    if (intent.kind !== "desconhecido") {
+      setAssunto(intent.kind);
+      if ((intent.kind === "buscar-cliente" || intent.kind === "concluir") && intent.term)
+        setCliente(intent.term);
+      setRespondidos((lista) => [...lista, text].slice(-3));
+    }
     const wantsData =
       intent.kind !== "desconhecido" &&
       (panel !== "" || intent.kind === "planos" || intent.kind === "sistema");
@@ -208,12 +379,12 @@ export function Assistant() {
       const found = findAnswers(text);
       setMessages((list) => [
         ...list,
-        { from: "user", text },
-        { from: "bot", answer: found[0], related: found.slice(1) },
+        ...(internal ? [] : [{ from: "user" as const, text }]),
+        { from: "bot" as const, answer: found[0], related: found.slice(1) },
       ]);
       return;
     }
-    setMessages((list) => [...list, { from: "user", text }]);
+    if (!internal) setMessages((list) => [...list, { from: "user", text }]);
     setTyping(true);
     stopRef.current = false;
     try {
@@ -409,8 +580,8 @@ export function Assistant() {
             ? "Pergunte pelos números da barbearia, peça uma ação ou escolha um assunto. Para parar qualquer ação: botão PARAR, escrever para/cancela ou apertar Esc."
             : "Posso explicar o sistema, comparar os planos com os valores reais e responder dúvidas. Dados da barbearia só dentro do painel, com login."}
         </p>
-        {dataChips(panel ? DATA_CHIPS : PUBLIC_CHIPS)}
-        {faqChips(suggestions(pathname))}
+        {!pending && dataChips(chipsContextuais(contextoChips()))}
+        {!fluxo && !pending && faqChips(suggestions(pathname))}
         {messages.map((message, index) =>
           message.from === "user" ? (
             <p
@@ -522,22 +693,74 @@ export function Assistant() {
           </div>
         )}
       </div>
-      {pending && (
+      {pending && corrigirPending === "menu" && (
+        <div className="flex flex-wrap gap-2 border-t border-white/10 p-3">
+          <button type="button" onClick={() => setCorrigirPending("dia")} className="min-h-11 flex-1 rounded-xl border border-white/15 px-4 font-semibold">
+            Corrigir dia
+          </button>
+          <button type="button" onClick={() => setCorrigirPending("hora")} className="min-h-11 flex-1 rounded-xl border border-white/15 px-4 font-semibold">
+            Corrigir hora
+          </button>
+          <button type="button" onClick={() => setCorrigirPending(null)} className="min-h-11 flex-1 rounded-xl border border-white/15 px-4 font-semibold">
+            Voltar
+          </button>
+        </div>
+      )}
+      {pending && corrigirPending === "dia" && (
+        <div className="flex flex-wrap gap-2 border-t border-white/10 p-3">
+          {["Hoje", "Amanhã"].map((dia) => (
+            <button key={dia} type="button" onClick={() => correctPendingField("dia", dia)} className="min-h-11 flex-1 rounded-xl border border-white/15 px-4 font-semibold">
+              {dia}
+            </button>
+          ))}
+        </div>
+      )}
+      {pending && corrigirPending === "hora" && (
+        <div className="flex flex-wrap gap-2 border-t border-white/10 p-3">
+          {["09:00", "10:00", "14:00", "15:00"].map((hora) => (
+            <button key={hora} type="button" onClick={() => correctPendingField("hora", hora)} className="min-h-11 flex-1 rounded-xl border border-white/15 px-4 font-semibold">
+              {hora}
+            </button>
+          ))}
+        </div>
+      )}
+      {pending && !corrigirPending && (
         <div className="flex gap-2 border-t border-white/10 p-3">
           <button
             type="button"
             onClick={confirmPending}
             className="accent-button min-h-11 flex-1 rounded-xl px-4 font-bold"
           >
-            Sim, pode fazer
+            Confirmar
+          </button>
+          <button
+            type="button"
+            onClick={startCorrectPending}
+            className="min-h-11 flex-1 rounded-xl border border-white/15 px-4 font-semibold"
+          >
+            Corrigir
           </button>
           <button
             type="button"
             onClick={() => stop("button")}
             className="min-h-11 flex-1 rounded-xl border border-white/15 px-4 font-semibold"
           >
-            Não
+            Cancelar
           </button>
+        </div>
+      )}
+      {fluxo && menuCorrigir && (
+        <div className="flex flex-wrap gap-2 border-t border-white/10 p-3">
+          {CAMPOS_FLUXO.map(([, rotulo]) => (
+            <button
+              key={rotulo}
+              type="button"
+              onClick={() => void ask(rotulo)}
+              className="min-h-11 rounded-full border border-white/15 px-4 text-xs font-semibold hover:bg-white/5"
+            >
+              {rotulo}
+            </button>
+          ))}
         </div>
       )}
       {undo && !busy && (
