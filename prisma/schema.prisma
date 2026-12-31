@@ -434,6 +434,7 @@ model BillingPayment {
   bookingId String?
   barbershopId String?
   userId String?
+  professionalId String?
   paidAt DateTime?
   saasSubscription SaasSubscription? @relation(fields: [saasSubscriptionId], references: [id], onDelete: SetNull)
   consumerSubscription ConsumerSubscription? @relation(fields: [consumerSubscriptionId], references: [id], onDelete: SetNull)

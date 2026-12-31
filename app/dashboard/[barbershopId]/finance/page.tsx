@@ -76,6 +76,8 @@ export default async function FinancePage({ params, searchParams }: Props) {
         method: true,
         paidAt: true,
         userId: true,
+        gateway: true,
+        professionalId: true,
       },
     }),
     db.consumerSubscription.findMany({
@@ -185,6 +187,20 @@ export default async function FinancePage({ params, searchParams }: Props) {
   for (const booking of completed) {
     const key = booking.professional?.name ?? "Sem profissional";
     byProfessional.set(key, (byProfessional.get(key) ?? 0) + 1);
+  }
+
+  const walkIns = payments.filter((row) => row.gateway === "balcao");
+  if (walkIns.length) {
+    const people = await db.professional.findMany({
+      where: { barbershopId },
+      select: { id: true, name: true },
+    });
+    for (const row of walkIns) {
+      const key =
+        people.find((item) => item.id === row.professionalId)?.name ??
+        "Sem profissional";
+      byProfessional.set(key, (byProfessional.get(key) ?? 0) + 1);
+    }
   }
 
   // Ranking de clientes

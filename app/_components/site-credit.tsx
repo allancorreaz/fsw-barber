@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LEGAL } from "@/app/_lib/legal";
 import { CookiePreferences } from "./cookie-banner";
 
 const linkClass =
@@ -7,7 +8,9 @@ const linkClass =
 export function SiteCredit() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 border-t border-white/10 bg-[#171717] px-4 py-5 text-sm text-neutral-400">
-      <span className="rounded-full border border-white/20 px-2.5 py-1 text-xs font-semibold">Em desenvolvimento</span>
+      <span className="rounded-full border border-white/20 px-2.5 py-1 text-xs font-semibold">
+        Em desenvolvimento
+      </span>
       <span>
         Desenvolvido por{" "}
         <a
@@ -42,6 +45,14 @@ export function SiteCredit() {
         </Link>
       ))}
       <CookiePreferences className={linkClass} />
+      <p className="w-full text-center text-xs leading-5">
+        © 2026 {LEGAL.name} · CNPJ {LEGAL.document}
+        <br />
+        {LEGAL.address} ·{" "}
+        <a href={`mailto:${LEGAL.email}`} className={linkClass}>
+          {LEGAL.email}
+        </a>
+      </p>
     </div>
   );
 }
