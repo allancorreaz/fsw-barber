@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Expand, MessageCircle, Minimize2, Send, X } from "lucide-react";
+import { Expand, Minimize2, Send, X } from "lucide-react";
 import { answerById, findAnswers, type Answer } from "@/app/_lib/assistant";
 import { parseAssistantIntent } from "@/app/_lib/assistant-intents";
 import {
@@ -500,14 +500,15 @@ export function Assistant() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Abrir assistente"
+        aria-label="Abrir o ALDO, assistente do FSW Barber"
         style={{
           bottom: "calc(1rem + env(safe-area-inset-bottom))",
           right: "calc(1rem + env(safe-area-inset-right))",
         }}
-        className="fixed z-[60] grid size-14 place-items-center rounded-full bg-[#d4d4d8] text-black shadow-xl print:hidden"
+        className="fixed z-[60] grid size-14 place-items-center overflow-hidden rounded-full bg-[#d4d4d8] p-0 text-black shadow-xl print:hidden"
       >
-        <MessageCircle size={24} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/aldo-112.webp" srcSet="/aldo-112.webp 1x, /aldo-224.webp 2x" alt="ALDO, assistente do Allan" width={56} height={56} className="size-14 rounded-full object-cover" />
       </button>
     );
 
@@ -515,7 +516,7 @@ export function Assistant() {
     <section
       ref={panelRef}
       role="dialog"
-      aria-label="Assistente"
+      aria-label="ALDO, assistente do FSW Barber"
       aria-modal={full || undefined}
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
@@ -535,11 +536,15 @@ export function Assistant() {
       }
     >
       <header className="flex items-center justify-between gap-2 border-b border-white/10 p-3 pl-4">
-        <div className="min-w-0">
-          <h2 className="font-bold">Assistente Barber</h2>
+        <div className="flex min-w-0 items-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/aldo-112.webp" srcSet="/aldo-112.webp 1x, /aldo-224.webp 2x" alt="ALDO, assistente do Allan" width={38} height={38} className="size-[38px] shrink-0 rounded-full object-cover" />
+          <div className="min-w-0">
+          <h2 className="font-bold">ALDO, assistente do FSW Barber</h2>
           <p className="text-xs text-neutral-400">
             Por regras, com os dados deste sistema
           </p>
+          </div>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button
@@ -554,7 +559,7 @@ export function Assistant() {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            aria-label="Minimizar assistente"
+            aria-label="Minimizar o ALDO"
             className="grid size-11 place-items-center rounded-full hover:bg-white/5"
           >
             <X size={18} />
@@ -596,6 +601,11 @@ export function Assistant() {
               key={index}
               className="space-y-2 rounded-2xl bg-white/5 p-3 leading-6"
             >
+              <p className="flex items-center gap-2 text-xs font-bold">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/aldo-112.webp" alt="ALDO, assistente do Allan" width={26} height={26} className="size-[26px] rounded-full object-cover" />
+                ALDO
+              </p>
               <p className="font-bold">{message.reply.title}</p>
               {message.reply.lines.map((line) => (
                 <p key={line} className="whitespace-pre-wrap text-neutral-300">
@@ -630,6 +640,11 @@ export function Assistant() {
               key={index}
               className="space-y-2 rounded-2xl bg-white/5 p-3 leading-6"
             >
+              <p className="flex items-center gap-2 text-xs font-bold">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/aldo-112.webp" alt="ALDO, assistente do Allan" width={26} height={26} className="size-[26px] rounded-full object-cover" />
+                ALDO
+              </p>
               {message.answer ? (
                 <>
                   <p className="font-bold">{message.answer.title}</p>
@@ -681,7 +696,7 @@ export function Assistant() {
         {typing && (
           <div
             className="flex w-fit gap-1.5 rounded-2xl bg-white/5 px-3 py-3"
-            aria-label="Assistente digitando"
+            aria-label="ALDO digitando"
           >
             {[0, 1, 2].map((dot) => (
               <span
@@ -779,7 +794,7 @@ export function Assistant() {
           <button
             type="button"
             onClick={() => stop("button")}
-            aria-label="Parar a ação do assistente"
+            aria-label="Parar a ação do ALDO"
             className="min-h-11 w-full rounded-xl bg-red-300 px-4 font-black tracking-wide text-black"
           >
             PARAR
