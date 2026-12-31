@@ -83,8 +83,7 @@ export default async function BarbershopDashboardPage({ params }: Props) {
   const checklist = [
     {
       done: Boolean(ctx.barbershop.latitude && ctx.barbershop.longitude),
-      label:
-        "Marcar a localização da barbearia (para aparecer na busca próxima)",
+      label: "Marcar a localização da barbearia (endereço no mapa)",
       href: `${base}/settings`,
     },
     {

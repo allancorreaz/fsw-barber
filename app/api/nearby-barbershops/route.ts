@@ -1,3 +1,4 @@
+import { NEARBY_ENABLED } from "@/app/_lib/config";
 import { publiclyAvailableBarbershopIds } from "@/app/_lib/billing";
 import { NEARBY_RADIUS_KM } from "@/app/_lib/config";
 import {
@@ -151,6 +152,8 @@ async function loadMapPlaces(latitude: number, longitude: number) {
 }
 
 export async function GET(request: Request) {
+  if (!NEARBY_ENABLED)
+    return Response.json({ error: "Busca desativada." }, { status: 404 });
   const { searchParams } = new URL(request.url);
   const latitude = Number(searchParams.get("lat"));
   const longitude = Number(searchParams.get("lon"));

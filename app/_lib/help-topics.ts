@@ -104,7 +104,7 @@ export const HELP_TOPICS = [
       "Salve em Arquivo, Salvar como, formato CSV.",
       "Volte à aba Dados, escolha o arquivo no mesmo item e toque em Importar. Comece por Serviços.",
       "Para guardar uma cópia, toque no item desejado em Exportar.",
-      "Para apresentar a um cliente, toque em Abrir demonstração pouco antes da reunião. Ela dura 24 horas e não aparece na busca.",
+      "Para apresentar a um cliente, toque em Abrir demonstração pouco antes da reunião. Ela dura 24 horas e não aparece para clientes.",
       "Terminou? Toque em Apagar agora, na faixa azul.",
     ],
   },
@@ -162,7 +162,7 @@ export const HELP_TOPICS = [
     who: "Proprietário",
     summary: "Dados da barbearia e recebimento dos pagamentos.",
     steps: [
-      "Em Dados da barbearia, confira nome e endereço e toque em Salvar e localizar pelo endereço, para aparecer na busca.",
+      "Em Dados da barbearia, confira nome e endereço e toque em Salvar e localizar pelo endereço.",
       "Em Regras de agendamento, ajuste antecedência, faltas e prazo (0 desliga) e toque em Salvar regras.",
       "Em Recebimento pelo Asaas, cole a chave da sua conta e toque em Conectar Asaas.",
     ],

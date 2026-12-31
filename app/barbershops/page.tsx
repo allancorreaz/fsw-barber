@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { NearbyBarbershops } from "@/app/_components/nearby-barbershops";
-import { NEARBY_RADIUS_KM } from "@/app/_lib/config";
+import { NEARBY_ENABLED, NEARBY_RADIUS_KM } from "@/app/_lib/config";
 import { connection } from "next/server";
 import { ArrowLeft, ArrowRight, MapPin, Scissors, Search } from "lucide-react";
 import { db } from "@/app/_lib/prisma";
@@ -109,7 +109,7 @@ export default async function BarbershopsPage({
           </button>
         </form>
 
-        <NearbyBarbershops radiusKm={NEARBY_RADIUS_KM} />
+        {NEARBY_ENABLED && <NearbyBarbershops radiusKm={NEARBY_RADIUS_KM} />}
 
         <div className="mt-10 flex items-center justify-between gap-4">
           <div>

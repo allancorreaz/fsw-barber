@@ -44,3 +44,6 @@ export function isMercadoPagoConfigured() {
   const config = mercadoPagoConfig();
   return Boolean(config.clientId && config.clientSecret);
 }
+
+/** Busca "perto de mim" desligada até haver barbearias cadastradas. Ligar com NEARBY_SEARCH=on. */
+export const NEARBY_ENABLED = process.env.NEARBY_SEARCH === "on";
