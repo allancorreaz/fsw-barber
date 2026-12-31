@@ -21,6 +21,21 @@ import type {
   PendingAction,
   UndoAction,
 } from "@/app/_lib/assistant-data";
+import {
+  avancarDescoberta,
+  avancarEmail,
+  iniciarDescoberta,
+  iniciarEmail,
+  interpretarComandoTela,
+  legalResposta,
+  menuConsultivo,
+  recomendacaoDescoberta,
+  resumoDescoberta,
+  type Descoberta,
+  type EmailGuiado,
+  type RespostaConsultiva,
+} from "@/app/_lib/assistant-consultivo";
+import { normalizeText } from "@/app/_lib/assistant-intents";
 
 type Message =
   | { from: "user"; text: string }
@@ -73,12 +88,20 @@ export function Assistant() {
     null | "menu" | "dia" | "hora"
   >(null);
   const [undo, setUndo] = useState<UndoAction | null>(null);
+  const [descoberta, setDescoberta] = useState<Descoberta | null>(null);
+  const [emailGuiado, setEmailGuiado] = useState<EmailGuiado | null>(null);
+  const [chipsConsultivo, setChipsConsultivo] = useState<string[] | null>(null);
+  const [resumoDesc, setResumoDesc] = useState<string | undefined>(undefined);
+  const [formulario, setFormulario] = useState<{
+    campos: Array<{ rotulo: string; tipo: string }>; indice: number; valores: string[];
+  } | null>(null);
+  const [cliquePendente, setCliquePendente] = useState<string | null>(null);
   const stopRef = useRef(false);
   const panelRef = useRef<HTMLElement>(null);
   const end = useRef<HTMLParagraphElement>(null);
   const [, area, shop, tab] = pathname.split("/");
   const panel = area === "dashboard" && shop ? `/dashboard/${shop}` : "";
-  const busy = typing || acting || !!pending || !!fluxo;
+  const busy = typing || acting || !!pending || !!fluxo || !!descoberta || !!emailGuiado || !!formulario || !!cliquePendente;
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "start" });
@@ -108,6 +131,30 @@ export function Assistant() {
   }
 
   function stop(source: "button" | "command" | "esc") {
+    if (descoberta) {
+      const r = avancarDescoberta(descoberta, "cancelar");
+      setDescoberta(null); setChipsConsultivo(null);
+      pushReply({ title: r.titulo, lines: r.linhas });
+      return true;
+    }
+    if (emailGuiado) {
+      const r = avancarEmail(emailGuiado, "cancelar");
+      setEmailGuiado(null); setChipsConsultivo(null);
+      pushReply({ title: r.titulo, lines: r.linhas });
+      return true;
+    }
+    if (formulario) {
+      const feitos = formulario.campos.slice(0, formulario.indice).map((c) => c.rotulo);
+      setFormulario(null); setChipsConsultivo(null);
+      pushReply({ title: "Parei o preenchimento", lines: [
+        `Já feito: ${feitos.length ? feitos.join(", ") : "nenhum campo"}. Não foi feito: enviar o formulário. Os campos preenchidos continuam na tela.`] });
+      return true;
+    }
+    if (cliquePendente) {
+      setCliquePendente(null); setChipsConsultivo(null);
+      pushReply({ title: "Parei", lines: ["Não cliquei em nada. A conversa continua aberta."] });
+      return true;
+    }
     if (fluxo) {
       const atual = fluxo;
       setFluxo(null);
@@ -341,6 +388,268 @@ export function Assistant() {
     });
   }
 
+
+  function pushConsultiva(r: RespostaConsultiva) {
+    if (r.descoberta !== undefined) setDescoberta(r.descoberta);
+    if (r.email !== undefined) setEmailGuiado(r.email);
+    setChipsConsultivo(r.chips.length ? r.chips : null);
+    if (r.linhas.length)
+      pushReply({ title: r.titulo, lines: r.linhas, link: r.link });
+  }
+
+  function destacarTela(el: Element | null) {
+    if (!(el instanceof HTMLElement)) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    const antes = el.style.outline;
+    el.style.outline = "3px solid #d4d4d8";
+    el.style.outlineOffset = "4px";
+    setTimeout(() => { el.style.outline = antes; }, 2400);
+  }
+
+  function alvosClicaveis(): HTMLElement[] {
+    return [...document.querySelectorAll<HTMLElement>("a[href], button, [role='button']")].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && !el.closest("[aria-label^='ALDO']");
+    });
+  }
+  const rotuloEl = (el: HTMLElement) =>
+    normalizeText(el.getAttribute("aria-label") || el.textContent || "");
+  function acharClicavel(termo: string): HTMLElement | null {
+    const alvo = normalizeText(termo);
+    const lista = alvosClicaveis();
+    return lista.find((el) => rotuloEl(el) === alvo) ||
+      lista.find((el) => rotuloEl(el).includes(alvo)) || null;
+  }
+
+  function camposFormulario() {
+    const forms = [...document.querySelectorAll<HTMLFormElement>("main form, form")].filter(
+      (f) => f.getBoundingClientRect().height > 0 && !f.closest("[aria-label^='ALDO']"));
+    for (const form of forms) {
+      const campos: Array<{ rotulo: string; tipo: string; el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement }> = [];
+      form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea")
+        .forEach((el) => {
+          const tipo = (el as HTMLInputElement).type || el.tagName.toLowerCase();
+          if (["hidden", "submit", "button", "file", "checkbox", "radio"].includes(tipo)) return;
+          if (el.getBoundingClientRect().height === 0 || (el as HTMLInputElement).disabled) return;
+          const label = el.id ? form.querySelector(`label[for='${CSS.escape(el.id)}']`) : el.closest("label");
+          campos.push({ tipo, el, rotulo: (label?.textContent || el.getAttribute("aria-label") ||
+            (el as HTMLInputElement).placeholder || el.name || "campo").replace(/\s+/g, " ").trim() });
+        });
+      if (campos.length) return { form, campos };
+    }
+    return null;
+  }
+
+  function perguntarCampo(f: { campos: Array<{ rotulo: string; tipo: string }>; indice: number; valores: string[] }) {
+    const achado = camposFormulario();
+    const campo = f.campos[f.indice];
+    if (achado) destacarTela(achado.campos[f.indice]?.el ?? null);
+    if (campo.tipo === "password") {
+      pushReply({ title: "Formulário guiado", lines: [
+        `Campo ${f.indice + 1} de ${f.campos.length} — ${campo.rotulo}: por segurança, senha quem digita é você, direto no campo destacado. Depois me diga “pronto”.`] });
+      setChipsConsultivo(["Cancelar"]);
+      return;
+    }
+    const el = achado?.campos[f.indice]?.el;
+    if (el instanceof HTMLSelectElement) {
+      pushReply({ title: "Formulário guiado", lines: [
+        `Campo ${f.indice + 1} de ${f.campos.length} — ${campo.rotulo}. Toque numa opção ou escreva igual.`] });
+      setChipsConsultivo([...el.options].map((o) => o.textContent?.trim() || "").filter(Boolean).slice(0, 6));
+      return;
+    }
+    pushReply({ title: "Formulário guiado", lines: [
+      `Campo ${f.indice + 1} de ${f.campos.length} — ${campo.rotulo}. Escreva o valor que eu preencho na tela, um campo por vez. Cancelar/PARAR sai sem enviar.`] });
+    setChipsConsultivo(["Cancelar"]);
+  }
+
+  function resumoFormulario(f: { campos: Array<{ rotulo: string; tipo: string }>; valores: string[] }) {
+    pushReply({ title: "Resumo do formulário", lines: [
+      ...f.campos.map((c, i) => `• ${c.rotulo}: ${c.tipo === "password" ? "(senha digitada por você)" : f.valores[i] || "(vazio)"}`),
+      "É isso mesmo? Confirmar envia o formulário; Corrigir ajusta um campo sem recomeçar; Cancelar não envia nada."] });
+    setChipsConsultivo(["Confirmar", "Corrigir", "Cancelar"]);
+  }
+
+  /** Fluxo de formulário guiado / clique destrutivo pendente. true = consumiu. */
+  function responderFormulario(text: string): boolean {
+    const t = normalizeText(text);
+    if (cliquePendente) {
+      if (/^(confirmar|sim|pode|isso)$/.test(t)) {
+        const alvo = acharClicavel(cliquePendente);
+        setCliquePendente(null);
+        setChipsConsultivo(null);
+        if (alvo) { destacarTela(alvo); pushReply({ title: "Confirmado", lines: [`Clicando em “${rotuloEl(alvo)}” agora.`] }); setTimeout(() => alvo.click(), 600); }
+        else pushReply({ title: "Não cliquei", lines: ["O botão não está mais visível, então não cliquei em nada."] });
+        return true;
+      }
+      if (/^(nao|nao pode)$/.test(t)) {
+        setCliquePendente(null); setChipsConsultivo(null);
+        pushReply({ title: "Cancelado", lines: ["Não cliquei em nada. A conversa continua aqui."] });
+        return true;
+      }
+    }
+    if (!formulario) return false;
+    const f = formulario;
+    if (f.indice >= f.campos.length) {
+      if (/^(confirmar|sim|pode|enviar)$/.test(t)) {
+        const achado = camposFormulario();
+        setFormulario(null); setChipsConsultivo(null);
+        const submit = achado?.form.querySelector<HTMLElement>("button[type='submit'], button:not([type])");
+        if (submit) { destacarTela(submit); pushReply({ title: "Confirmado", lines: ["Enviando o formulário pela tela…"] }); setTimeout(() => submit.click(), 600); }
+        else pushReply({ title: "Não enviei", lines: ["Não achei o botão de enviar; confira a tela e toque em Salvar."] });
+        return true;
+      }
+      if (t === "corrigir") {
+        pushReply({ title: "Corrigir um campo", lines: ["Corrigir só um campo, sem recomeçar. Qual? " +
+          f.campos.map((c) => `“corrigir ${normalizeText(c.rotulo)}”`).join(", ") + "."] });
+        setChipsConsultivo(f.campos.slice(0, 5).map((c) => `Corrigir ${c.rotulo}`));
+        return true;
+      }
+      const corrigir = t.match(/^corrigir (.+)$/);
+      if (corrigir) {
+        const i = f.campos.findIndex((c) => normalizeText(c.rotulo).includes(corrigir[1]));
+        if (i >= 0) { const novo = { ...f, indice: i }; setFormulario(novo); perguntarCampo(novo); return true; }
+      }
+      pushReply({ title: "Resumo do formulário", lines: ["No resumo é só Confirmar, Corrigir ou Cancelar."] });
+      setChipsConsultivo(["Confirmar", "Corrigir", "Cancelar"]);
+      return true;
+    }
+    const campo = f.campos[f.indice];
+    const valor = text.trim();
+    const achado = camposFormulario();
+    const el = achado?.campos[f.indice]?.el;
+    if (campo.tipo === "password") {
+      if (!/^(pronto|digitei|feito)$/.test(t)) {
+        pushReply({ title: "Senha", lines: ["Senha não vai pelo chat. Digite direto no campo destacado e me diga “pronto”."] });
+        return true;
+      }
+    } else if (campo.tipo === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor)) {
+      pushReply({ title: "E-mail inválido", lines: ["Esse e-mail não parece válido (ex.: nome@empresa.com.br). Escreva de novo; nada foi enviado."] });
+      return true;
+    } else if (el instanceof HTMLSelectElement) {
+      const opcao = [...el.options].find((o) => normalizeText(o.textContent || "") === t || normalizeText(o.value) === t);
+      if (!opcao) { pushReply({ title: "Opção não encontrada", lines: ["Toque numa das opções ou escreva igual ao texto da lista."] }); perguntarCampo(f); return true; }
+      destacarTela(el); el.focus({ preventScroll: true });
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set?.call(el, opcao.value);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    } else if (el) {
+      destacarTela(el); el.focus({ preventScroll: true });
+      const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(el, valor);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    const valores = [...f.valores];
+    const corrigindo = Boolean(f.valores[f.indice]) && f.valores.filter(Boolean).length >= f.campos.length - 1;
+    valores[f.indice] = campo.tipo === "password" ? "(senha)" : valor;
+    const proximo = { campos: f.campos, indice: corrigindo ? f.campos.length : f.indice + 1, valores };
+    setFormulario(proximo);
+    if (proximo.indice >= f.campos.length) resumoFormulario(proximo);
+    else perguntarCampo(proximo);
+    return true;
+  }
+
+  async function executarTela(text: string): Promise<boolean> {
+    const cmd = interpretarComandoTela(text, panel !== "");
+    if (!cmd) return false;
+    switch (cmd.tipo) {
+      case "topo":
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        pushReply({ title: "Topo da página", lines: ["Voltei ao topo para você ver."] });
+        return true;
+      case "tela-cheia":
+        if (cmd.entrar !== full) await toggleFull();
+        pushReply({ title: "Tela cheia", lines: [cmd.entrar ? "Tela cheia aberta. Esc ou “sair da tela cheia” voltam ao normal." : "Saí da tela cheia. A conversa continua aqui."] });
+        return true;
+      case "minimizar":
+        pushReply({ title: "Minimizado", lines: ["A conversa fica guardada aqui. Toque no ALDO para voltar."] });
+        setTimeout(() => setOpen(false), 500);
+        return true;
+      case "cookies":
+        try { localStorage.removeItem("cookie-consent"); } catch { /* sem armazenamento */ }
+        window.dispatchEvent(new Event("cookie-consent-change"));
+        pushReply({ title: "Preferências de cookies", lines: ["Reabri o aviso de cookies: essenciais sempre ligados, medição só se você aceitar. Recusar é respeitado."] });
+        return true;
+      case "tema":
+        pushReply({ title: "Tema", lines: ["Este sistema não tem troca de tema claro/escuro na interface, então não vou fingir que mudei. O visual atual é o padrão."] });
+        return true;
+      case "voltar":
+        pushReply({ title: "Voltando", lines: ["Voltando para a página anterior…"] });
+        setTimeout(() => window.history.back(), 400);
+        return true;
+      case "imprimir":
+        pushReply({ title: "Imprimir", lines: ["Abrindo a impressão do navegador — quem confirma é você."] });
+        setTimeout(() => window.print(), 400);
+        return true;
+      case "menu": {
+        const botao = acharClicavel("menu");
+        if (botao) { destacarTela(botao); setTimeout(() => botao.click(), 400);
+          pushReply({ title: "Menu", lines: [cmd.abrir ? "Menu aberto na tela." : "Menu fechado."] }); }
+        else pushReply({ title: "Menu", lines: ["Não achei um botão de menu visível nesta tela."] });
+        return true;
+      }
+      case "navegar": {
+        pushReply({ title: `Abrindo ${cmd.rotulo}`, lines: [`Abrindo ${cmd.rotulo} para você ver…`] });
+        await wait(500);
+        if (cmd.href.startsWith("__painel__/")) {
+          const tab = cmd.href.replace("__painel__/", "");
+          router.push(tab ? `${panel}/${tab}` : panel);
+        } else if (cmd.href.startsWith("#")) {
+          const alvo = document.querySelector(cmd.href);
+          if (alvo) destacarTela(alvo); else router.push("/" + cmd.href);
+        } else router.push(cmd.href);
+        return true;
+      }
+      case "exportar": {
+        const link = acharClicavel(cmd.termo) || acharClicavel("exportar") || acharClicavel("baixar");
+        if (link && (link as HTMLAnchorElement).href) {
+          destacarTela(link);
+          pushReply({ title: "Baixando", lines: [`Achei “${rotuloEl(link)}” na tela e vou baixar para você.`] });
+          setTimeout(() => link.click(), 600);
+        } else if (panel) {
+          pushReply({ title: "Importar e exportar", lines: ["Abrindo a tela Dados, onde ficam os downloads. Lá eu clico no arquivo que você pedir."] });
+          await wait(500);
+          router.push(`${panel}/import`);
+        } else {
+          pushReply({ title: "Download", lines: ["Na apresentação não há download. Os dados se exportam dentro do painel, na tela Dados, depois de entrar."] });
+        }
+        return true;
+      }
+      case "clicar": {
+        const alvo = acharClicavel(cmd.termo);
+        if (!alvo) {
+          pushReply({ title: "Não achei esse botão", lines: [`Não há botão ou link visível chamado “${cmd.termo}” nesta tela, e não vou inventar. Me diga a tela (ex.: “abrir caixa”) ou o nome exato do botão.`] });
+          return true;
+        }
+        destacarTela(alvo);
+        if (cmd.destrutivo) {
+          setCliquePendente(cmd.termo);
+          pushReply({ title: "Confirmar antes", lines: [`Destaquei “${rotuloEl(alvo)}” na tela. Isso altera dado, então confirmo antes: posso clicar? Nada foi feito ainda.`] });
+          setChipsConsultivo(["Confirmar", "Cancelar"]);
+          return true;
+        }
+        pushReply({ title: "Clicando", lines: [`Clicando em “${rotuloEl(alvo)}” para você ver…`] });
+        setTimeout(() => alvo.click(), 700);
+        return true;
+      }
+      case "preencher-formulario": {
+        const achado = camposFormulario();
+        if (!achado) {
+          pushReply({ title: "Sem formulário visível", lines: ["Não há formulário visível nesta tela. Abra a tela do cadastro e peça de novo que eu preencho campo a campo."] });
+          return true;
+        }
+        const f = { campos: achado.campos.map(({ rotulo, tipo }) => ({ rotulo, tipo })), indice: 0, valores: achado.campos.map(() => "") };
+        setFormulario(f);
+        pushReply({ title: "Formulário guiado", lines: [`Achei o formulário com ${achado.campos.length} campo(s). Pergunto um por vez e preencho na tela; só envio depois do resumo e da sua confirmação.`] });
+        perguntarCampo(f);
+        return true;
+      }
+      case "impossivel":
+        pushReply({ title: "Isso eu não consigo pelo navegador", lines: ["Não vou fingir que fiz. O que dá: preparo a mensagem pronta no WhatsApp/e-mail para você enviar, ou abro a tela certa do sistema."] });
+        return true;
+    }
+  }
+
   async function askAssistant(text: string, internal = false) {
     const intent = parseAssistantIntent(
       text,
@@ -348,6 +657,59 @@ export function Assistant() {
     );
     if (intent.kind === "parar") return stop("command");
     if (fluxo) return answerFlow(text);
+    if (descoberta || emailGuiado || formulario || cliquePendente) {
+      if (!internal) setMessages((list) => [...list, { from: "user", text }]);
+      if (descoberta) {
+        const r = avancarDescoberta(descoberta, text);
+        if (r.confirmarDescoberta) {
+          setDescoberta(null);
+          setResumoDesc(resumoDescoberta(r.confirmarDescoberta));
+          setTyping(true);
+          try {
+            const reply = await callApi({ question: "Quais são os planos?" });
+            pushConsultiva(recomendacaoDescoberta(r.confirmarDescoberta, reply.plans ?? [], 14));
+          } catch {
+            pushConsultiva(recomendacaoDescoberta(r.confirmarDescoberta, [], 14));
+          } finally { setTyping(false); }
+          return;
+        }
+        pushConsultiva(r);
+        return;
+      }
+      if (emailGuiado) { pushConsultiva(avancarEmail(emailGuiado, text)); return; }
+      if (responderFormulario(text)) return;
+    }
+    if (!pending) {
+      const tNorm = normalizeText(text);
+      if (/enviar e-?mail guiado|montar e-?mail|falar com o allan por e-?mail/.test(tNorm)) {
+        if (!internal) setMessages((list) => [...list, { from: "user", text }]);
+        pushConsultiva(iniciarEmail(resumoDesc));
+        return;
+      }
+      const descobertaNova = !panel ? iniciarDescoberta(text) : null;
+      if (descobertaNova) {
+        if (!internal) setMessages((list) => [...list, { from: "user", text }]);
+        pushConsultiva(descobertaNova);
+        return;
+      }
+      const legal = legalResposta(text, panel !== "");
+      if (legal) {
+        if (!internal) setMessages((list) => [...list, { from: "user", text }]);
+        pushConsultiva(legal);
+        return;
+      }
+      const menu = menuConsultivo(text, panel !== "");
+      if (menu) {
+        if (!internal) setMessages((list) => [...list, { from: "user", text }]);
+        pushConsultiva(menu);
+        return;
+      }
+      if (await executarTela(text)) {
+        if (!internal) setMessages((list) => [...list, { from: "user", text }]);
+        return;
+      }
+      setChipsConsultivo(null);
+    }
     if (intent.kind === "confirmar")
       return pending ? confirmPending() : undefined;
     if (intent.kind === "corrigir")
@@ -497,12 +859,25 @@ export function Assistant() {
 
   if (!open)
     return (
+      <>
+      <a
+        href="https://wa.me/5521974867618?text=Ol%C3%A1%2C%20Allan!%20Vim%20pela%20p%C3%A1gina%20do%20FSW%20Barber%20e%20quero%20tirar%20uma%20d%C3%BAvida."
+        target="_blank" rel="noopener noreferrer"
+        aria-label="Falar com o Allan no WhatsApp"
+        style={{
+          bottom: "calc(1rem + env(safe-area-inset-bottom))",
+          right: "calc(1rem + env(safe-area-inset-right))",
+        }}
+        className="fixed z-[60] grid size-14 place-items-center rounded-full bg-[#22c55e] text-black shadow-xl print:hidden"
+      >
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>
+      </a>
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Abrir o ALDO, assistente do FSW Barber"
         style={{
-          bottom: "calc(1rem + env(safe-area-inset-bottom))",
+          bottom: "calc(5.25rem + env(safe-area-inset-bottom))",
           right: "calc(1rem + env(safe-area-inset-right))",
         }}
         className="fixed z-[60] grid size-14 place-items-center overflow-hidden rounded-full bg-[#d4d4d8] p-0 text-black shadow-xl print:hidden"
@@ -510,6 +885,7 @@ export function Assistant() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/aldo-112.webp" srcSet="/aldo-112.webp 1x, /aldo-224.webp 2x" alt="ALDO, assistente do Allan" width={56} height={56} className="size-14 rounded-full object-cover" />
       </button>
+      </>
     );
 
   return (
@@ -569,12 +945,12 @@ export function Assistant() {
       <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
         <p className="text-neutral-300">
           {panel
-            ? "Pergunte pelos números da barbearia, peça uma ação ou escolha um assunto. Para parar qualquer ação: botão PARAR, escrever para/cancela ou apertar Esc."
-            : "Posso explicar o sistema, comparar os planos com os valores reais e responder dúvidas. Dados da barbearia só dentro do painel, com login."}
+            ? "Me diga o que quer fazer que eu conduzo passo a passo: agenda, caixa, estoque, agendar guiado, abrir telas, preencher formulário. Para parar: botão PARAR, escrever para/cancela ou Esc."
+            : "Me conta o que você busca que eu conduzo a descoberta e indico o plano pelos preços reais (14 dias grátis). Também explico o sistema, termos, privacidade e cookies. Dados da barbearia só dentro do painel, com login."}
         </p>
         {!pending && (
           <div className="flex flex-wrap gap-2">
-            {chipsContextuais(contextoChips()).map((label) => (
+            {(chipsConsultivo ?? chipsContextuais(contextoChips())).map((label) => (
               <button
                 key={label}
                 type="button"
@@ -586,7 +962,7 @@ export function Assistant() {
             ))}
           </div>
         )}
-        {!fluxo && !pending && faqChips(suggestions(pathname))}
+        {!fluxo && !pending && !chipsConsultivo && faqChips(suggestions(pathname))}
         {messages.map((message, index) =>
           message.from === "user" ? (
             <p
