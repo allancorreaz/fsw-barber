@@ -4,6 +4,8 @@
 
 export type AssistantIntentKind =
   | "parar"
+  | "naosei"
+  | "corrigir"
   | "confirmar"
   | "negar"
   | "desfazer"
@@ -96,7 +98,11 @@ export function parseAssistantIntent(
   if (!text) return { kind: "desconhecido" };
   if (/^(para|parar|cancela|cancelar|stop|pare|chega)[.!]?$/.test(text))
     return { kind: "parar" };
-  if (/^(sim|pode|confirmo|confirma|ok|isso)[.!]?$/.test(text))
+  if (/^(nao sei|nao entendi|sei la|tanto faz)[.!]?$/.test(text))
+    return { kind: "naosei" };
+  if (/^(corrigir|corrigi|mudar isso)[.!]?$/.test(text))
+    return { kind: "corrigir" };
+  if (/^(sim|pode|confirmo|confirma|ok|isso|confirmar)[.!]?$/.test(text))
     return { kind: "confirmar" };
   if (/^(nao|nao pode|deixa)[.!]?$/.test(text)) return { kind: "negar" };
   if (/^(desfazer|desfaz|desfaca)[.!]?$/.test(text))

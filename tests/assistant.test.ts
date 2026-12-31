@@ -5,6 +5,16 @@ import {
   SYSTEM_MODULES,
   parseAssistantIntent,
 } from "../app/_lib/assistant-intents";
+import {
+  avancarFluxo,
+  chipsContextuais,
+  comandoDoFluxo,
+  corrigirFluxo,
+  novoFluxoAgendar,
+  perguntaDoPasso,
+  recuperacao,
+  resumoCancelamento,
+} from "../app/_lib/assistant-chips";
 
 const today = "2026-12-31";
 const intent = (q: string) => parseAssistantIntent(q, today);
@@ -65,4 +75,61 @@ test("comandos com confirmação", () => {
 test("desconhecido não inventa", () => {
   assert.equal(intent("blablabla").kind, "desconhecido");
   assert.equal(intent("").kind, "desconhecido");
+});
+
+
+test("chips contextuais por assunto, aba, cliente e confirmação", () => {
+  assert.deepEqual(chipsContextuais({ panel: true, pending: true }), [
+    "Confirmar",
+    "Corrigir",
+    "Cancelar",
+  ]);
+  assert.ok(
+    chipsContextuais({ panel: true, assunto: "agenda" }).includes(
+      "Agendar atendimento",
+    ),
+  );
+  assert.ok(
+    chipsContextuais({ panel: true, cliente: "Maria" })[0].includes("Maria"),
+  );
+  assert.ok(
+    !chipsContextuais({
+      panel: true,
+      assunto: "caixa",
+      respondidos: ["Agenda de hoje"],
+    }).includes("Agenda de hoje"),
+  );
+  assert.ok(!chipsContextuais({ panel: false }).some((c) => /caixa|estoque/i.test(c)));
+});
+
+test("não sei: recuperação contextual", () => {
+  assert.equal(intent("não sei").kind, "naosei");
+  assert.equal(intent("corrigir").kind, "corrigir");
+  const rec = recuperacao({ panel: true, assunto: "sumidos" });
+  assert.match(rec.texto, /sumidos/);
+  assert.ok(rec.chips.includes("Agendar atendimento"));
+});
+
+test("fluxo agendar guiado: passos, resumo, corrigir e comando validável", () => {
+  let f = novoFluxoAgendar({ cliente: "Maria" });
+  assert.equal(f.passo, "servico"); // não repergunta o cliente
+  f = avancarFluxo(f, { servico: "Corte" });
+  f = avancarFluxo(f, { barbeiro: "João" });
+  f = avancarFluxo(f, { dia: "amanhã" });
+  f = avancarFluxo(f, { hora: "14:00" });
+  assert.equal(f.passo, "resumo");
+  assert.match(perguntaDoPasso(f), /resumo do agendamento/);
+  assert.deepEqual(chipsContextuais({ panel: true, fluxo: f }), [
+    "Confirmar",
+    "Corrigir",
+    "Cancelar",
+  ]);
+  const corrigido = corrigirFluxo(f, "hora");
+  assert.equal(corrigido.passo, "hora");
+  assert.equal(corrigido.escolhas.cliente, "Maria"); // mantém o resto
+  assert.equal(
+    comandoDoFluxo(f),
+    "agenda Corte para Maria amanhã às 14:00 com João",
+  );
+  assert.match(resumoCancelamento(f), /Não foi feito: resumo/);
 });
