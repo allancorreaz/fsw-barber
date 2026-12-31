@@ -6,7 +6,8 @@ import { requirePlatformAdmin } from "@/app/_lib/access";
 import { computePlatformState } from "@/app/_lib/billing";
 import { brl, formatDate } from "@/app/_lib/format";
 import { db } from "@/app/_lib/prisma";
-import { grantMonths, suspendNow } from "./actions";
+import { grantMonths, setShopPlan, suspendNow } from "./actions";
+import { Plans } from "./plans";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,7 @@ export default async function AdminPage({
     },
     orderBy: { createdAt: "desc" },
   });
+  const plans = await db.saasPlan.findMany({ orderBy: { price: "asc" } });
   const rows = shops.map((shop) => ({
     shop,
     state: shop.saasSubscription
@@ -92,10 +94,13 @@ export default async function AdminPage({
         <Flash ok={query.ok} error={query.error} />
         <ResetLinkForm />
       </div>
+      <Plans plans={plans} />
 
       <div className="space-y-3">
         {rows.map(({ shop, state }) => {
           const owner = shop.members[0]?.user;
+          const digits = (shop.phones[0] ?? "").replace(/\D/g, "");
+          const charge = `Olá! A mensalidade da ${shop.name} no Barber venceu em ${formatDate(shop.saasSubscription?.currentPeriodEnd)}. Valor: ${brl(shop.saasSubscription?.amount ?? 0)}. Posso te ajudar a regularizar?`;
           return (
             <article key={shop.id} className="surface rounded-2xl p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
@@ -159,6 +164,41 @@ export default async function AdminPage({
                     Liberar meses
                   </button>
                 </form>
+                <form
+                  action={setShopPlan}
+                  className="flex items-center gap-2 text-xs"
+                >
+                  <input type="hidden" name="barbershopId" value={shop.id} />
+                  <select
+                    name="planId"
+                    aria-label="Plano"
+                    defaultValue={shop.saasSubscription?.planId}
+                    className="rounded-lg border border-white/10 bg-[#222222] px-2 py-1.5"
+                  >
+                    {plans.map((plan) => (
+                      <option key={plan.id} value={plan.id}>
+                        {plan.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button className="rounded-lg border border-white/10 px-3 py-1.5">
+                    Trocar plano
+                  </button>
+                  <span className="text-neutral-400">
+                    {brl(shop.saasSubscription?.amount ?? 0)}
+                  </span>
+                </form>
+                {(state === "grace" || state === "suspended") &&
+                  digits.length >= 10 && (
+                    <a
+                      href={`https://wa.me/55${digits}?text=${encodeURIComponent(charge)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg border border-white/10 px-3 py-1.5 text-xs"
+                    >
+                      Cobrar no WhatsApp
+                    </a>
+                  )}
                 {state !== "suspended" && (
                   <form action={suspendNow}>
                     <input type="hidden" name="barbershopId" value={shop.id} />

@@ -1,5 +1,5 @@
 import "server-only";
-import { appUrl, SAAS } from "@/app/_lib/config";
+import { appUrl } from "@/app/_lib/config";
 import {
   applyOneTimePayment,
   ensureSaasSubscription,
@@ -301,7 +301,7 @@ export async function startSaasRecurringCheckout(
   const checkout = await getPaymentProvider().createRecurringCheckout(
     platformMerchant(),
     {
-      reason: `${SAAS.planName} · ${barbershop?.name ?? "Barbearia"}`,
+      reason: `${await saasPlanName(sub.planId)} · ${barbershop?.name ?? "Barbearia"}`,
       externalReference: `saas:${sub.id}`,
       payer: { ...owner, document: payerDocument },
       amount: Number(sub.amount),
@@ -343,7 +343,7 @@ export async function startSaasPixCheckout(
   const checkout = await getPaymentProvider().createOneTimeCheckout(
     platformMerchant(),
     {
-      title: `${SAAS.planName} · 1 mês`,
+      title: `${await saasPlanName(sub.planId)} · 1 mês`,
       externalReference: `pay:${payment.id}`,
       payer: { ...owner, document: payerDocument },
       amount: Number(sub.amount),
@@ -363,4 +363,43 @@ export async function syncSaasSubscription(barbershopId: string) {
     sub.gatewaySubscriptionId,
   );
   await syncRecurring({ kind: "saas", id: sub.id }, info);
+}
+
+async function saasPlanName(planId: string) {
+  const plan = await db.saasPlan.findUnique({ where: { id: planId } });
+  return plan?.name ?? "Mensalidade";
+}
+
+/** O dono troca de plano no teste ou antes de pagar; o valor vem sempre do banco. */
+export async function changeSaasPlan(barbershopId: string, planId: string) {
+  const sub = await ensureSaasSubscription(barbershopId);
+  if (sub.status === "ACTIVE")
+    throw new Error("Com a mensalidade em dia, peça a troca ao suporte.");
+  const plan = await db.saasPlan.findFirst({
+    where: { id: planId, active: true },
+  });
+  if (!plan) throw new Error("Plano indisponível.");
+  const professionals = await db.professional.count({
+    where: { barbershopId, active: true },
+  });
+  if (plan.maxProfessionals && professionals > plan.maxProfessionals)
+    throw new Error(
+      `O plano ${plan.name} permite ${plan.maxProfessionals} profissional(is) e você tem ${professionals}.`,
+    );
+  if (sub.gatewaySubscriptionId && sub.gateway !== "manual")
+    await discardUnpaidRecurring(
+      platformMerchant(),
+      { kind: "saas", id: sub.id },
+      sub.gatewaySubscriptionId,
+    );
+  await db.saasSubscription.update({
+    where: { id: sub.id },
+    data: {
+      planId: plan.id,
+      amount: plan.price,
+      gatewaySubscriptionId: null,
+      gateway: null,
+    },
+  });
+  return plan.name;
 }

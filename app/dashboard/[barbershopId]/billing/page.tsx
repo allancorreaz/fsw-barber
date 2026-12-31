@@ -10,11 +10,11 @@ import {
   confirmReturnedPayment,
   syncSaasSubscription,
 } from "@/app/_lib/checkout";
-import { SAAS } from "@/app/_lib/config";
 import { PAYMENT_STATUS_LABEL, brl, formatDate } from "@/app/_lib/format";
 import { isPlatformBillingConfigured } from "@/app/_lib/payments/merchants";
 import { db } from "@/app/_lib/prisma";
 import {
+  choosePlan,
   paySaasWithPix,
   refreshSaasStatus,
   subscribeSaasWithCard,
@@ -72,6 +72,11 @@ export default async function BillingPage({ params, searchParams }: Props) {
     orderBy: { createdAt: "desc" },
     take: 24,
   });
+  const plans = await db.saasPlan.findMany({
+    where: { OR: [{ active: true }, { id: sub.planId }] },
+    orderBy: { price: "asc" },
+  });
+  const planName = plans.find((plan) => plan.id === sub.planId)?.name;
   const configured = isPlatformBillingConfigured();
   const needsDocument = getPaymentProvider().requiresPayerDocument;
   // Só consideramos o cartão cadastrado depois de um pagamento confirmado: a simples
@@ -88,7 +93,7 @@ export default async function BillingPage({ params, searchParams }: Props) {
       access={access}
       active="billing"
       title="Mensalidade da plataforma"
-      description={`${SAAS.planName}: ${brl(sub.amount)}/mês. Inclui painel, agenda, planos, cobrança online e financeiro.`}
+      description={`Plano ${planName}: ${brl(sub.amount)}/mês. Inclui painel, agenda, planos, cobrança online e financeiro.`}
     >
       <Flash ok={query.ok} error={query.error} />
 
@@ -196,6 +201,44 @@ export default async function BillingPage({ params, searchParams }: Props) {
           </div>
         )}
       </section>
+
+      {isOwner && plans.length > 1 && (
+        <section className="surface mt-6 rounded-2xl p-6">
+          <h2 className="font-bold">Planos</h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {plans.map((plan) => (
+              <li
+                key={plan.id}
+                className="rounded-2xl border border-white/10 p-5"
+              >
+                <p className="font-bold">
+                  {plan.name} · {brl(plan.price)}/mês
+                </p>
+                <p className="mt-1 text-sm text-neutral-400">
+                  {plan.description}
+                </p>
+                {plan.id === sub.planId ? (
+                  <p className="mt-3 text-sm">Seu plano</p>
+                ) : access.state === "active" ? (
+                  <p className="mt-3 text-sm text-neutral-400">
+                    Para trocar, fale com o suporte.
+                  </p>
+                ) : (
+                  <form
+                    action={choosePlan.bind(null, barbershopId)}
+                    className="mt-3"
+                  >
+                    <input type="hidden" name="planId" value={plan.id} />
+                    <button className="min-h-11 rounded-xl border border-white/10 px-4 text-sm font-semibold">
+                      Escolher
+                    </button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="surface mt-6 rounded-2xl p-6">
         <div className="flex items-center justify-between gap-3">

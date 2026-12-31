@@ -61,3 +61,70 @@ export async function suspendNow(form: FormData) {
     return "Barbearia suspensa.";
   });
 }
+
+export async function savePlan(form: FormData) {
+  await requirePlatformAdmin();
+  await runAction("/admin", async () => {
+    const id = text(form, "planId", 60);
+    const name = text(form, "name", 40).trim();
+    const price = Number(text(form, "price", 12).replace(",", "."));
+    const max = text(form, "maxProfessionals", 4);
+    const maxProfessionals = max ? Number(max) : null;
+    if (!name) throw new Error("Informe o nome do plano.");
+    if (!Number.isFinite(price) || price < 5 || price > 10000)
+      throw new Error("Informe um preço entre R$ 5 e R$ 10.000.");
+    if (
+      maxProfessionals !== null &&
+      (!Number.isInteger(maxProfessionals) || maxProfessionals < 1)
+    )
+      throw new Error("Limite de profissionais inválido.");
+    if (
+      await db.saasPlan.findFirst({
+        where: { name, ...(id && { id: { not: id } }) },
+      })
+    )
+      throw new Error("Já existe um plano com esse nome.");
+    const data = {
+      name,
+      description: text(form, "description", 120).trim() || null,
+      price,
+      maxProfessionals,
+      active: form.get("active") === "on",
+    };
+    if (!id) {
+      await db.saasPlan.create({
+        data: { ...data, cycle: "MONTHLY", features: { all: true } },
+      });
+      return "Plano criado.";
+    }
+    await db.$transaction([
+      db.saasPlan.update({ where: { id }, data }),
+      // Novo preço vale para quem ainda está no teste; quem já paga mantém o valor.
+      db.saasSubscription.updateMany({
+        where: { planId: id, status: "PENDING", gatewaySubscriptionId: null },
+        data: { amount: price },
+      }),
+    ]);
+    return "Plano salvo.";
+  });
+}
+
+export async function setShopPlan(form: FormData) {
+  await requirePlatformAdmin();
+  await runAction("/admin", async () => {
+    const sub = await ensureSaasSubscription(text(form, "barbershopId", 60));
+    const plan = await db.saasPlan.findUnique({
+      where: { id: text(form, "planId", 60) },
+    });
+    if (!plan) throw new Error("Plano não encontrado.");
+    if (sub.gatewaySubscriptionId && sub.gateway !== "manual")
+      throw new Error(
+        "Há uma assinatura no cartão. Cancele-a no provedor antes de trocar o plano.",
+      );
+    await db.saasSubscription.update({
+      where: { id: sub.id },
+      data: { planId: plan.id, amount: plan.price },
+    });
+    return `Plano alterado para ${plan.name}.`;
+  });
+}

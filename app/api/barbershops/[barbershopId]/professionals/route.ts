@@ -1,3 +1,4 @@
+import { assertProfessionalSlot } from "@/app/_lib/plan-limits";
 import { readJson } from "@/app/_lib/body";
 import { suspendedResponse } from "@/app/_lib/access";
 import { NextResponse } from "next/server";
@@ -89,6 +90,14 @@ export async function POST(request: Request, context: Context) {
       },
       { status: 400 },
     );
+  try {
+    await assertProfessionalSlot(barbershopId);
+  } catch (error) {
+    return NextResponse.json(
+      { error: (error as Error).message },
+      { status: 402 },
+    );
+  }
   const professional = await db.professional.create({
     data: {
       barbershopId,
