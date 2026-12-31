@@ -347,7 +347,7 @@ export function Assistant() {
           bottom: "calc(1rem + env(safe-area-inset-bottom))",
           right: "calc(1rem + env(safe-area-inset-right))",
         }}
-        className="fixed z-40 grid size-14 place-items-center rounded-full bg-[#d4d4d8] text-black shadow-xl print:hidden"
+        className="fixed z-[60] grid size-14 place-items-center rounded-full bg-[#d4d4d8] text-black shadow-xl print:hidden"
       >
         <MessageCircle size={24} />
       </button>
@@ -370,8 +370,8 @@ export function Assistant() {
       }
       className={
         full
-          ? "fixed inset-0 z-50 flex h-dvh w-screen flex-col bg-[#1b1b1b] text-sm"
-          : `fixed inset-x-3 z-40 flex flex-col rounded-2xl border border-white/15 bg-[#1b1b1b] text-sm shadow-2xl sm:left-auto sm:w-96 ${
+          ? "fixed inset-0 z-[70] flex h-dvh w-screen flex-col bg-[#1b1b1b] text-sm"
+          : `fixed inset-x-3 z-[60] flex flex-col rounded-2xl border border-white/15 bg-[#1b1b1b] text-sm shadow-2xl sm:left-auto sm:w-96 ${
               acting ? "max-h-[42dvh]" : "max-h-[78dvh]"
             }`
       }
